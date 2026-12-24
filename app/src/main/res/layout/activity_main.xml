@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <!-- Media3 ExoPlayer surface (hardware accelerated H.265/4K/HLS/DASH/MKV) -->
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/nativePlayerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:visibility="gone"
+        android:keepScreenOn="true"
+        app:use_controller="false"
+        app:resize_mode="fit"
+        app:show_buffering="when_playing" />
+
+    <!-- WebView hosting IPTV-ULTIMATE-HUB-V29.21.html -->
+    <WebView
+        android:id="@+id/hubWebView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        android:focusable="true"
+        android:focusableInTouchMode="true" />
+
+</FrameLayout>

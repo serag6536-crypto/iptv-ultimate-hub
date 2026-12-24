@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IPTV Ultimate Hub</string>
+    <!-- رابط ملف version.json على GitHub لتحديث التطبيق تلقائياً (اتركه فارغاً لتعطيل الفحص) -->
+    <string name="update_manifest_url" translatable="false"></string>
+    <!-- مثال: https://raw.githubusercontent.com/USER/REPO/main/version.json -->
+</resources>
