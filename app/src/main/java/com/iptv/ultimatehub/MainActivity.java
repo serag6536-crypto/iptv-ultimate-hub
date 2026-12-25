@@ -38,6 +38,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.Gravity;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -48,6 +49,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -109,6 +113,8 @@ public class MainActivity extends AppCompatActivity {
     );
 
     private WebView webView;
+    private FrameLayout appBrowserLayer;
+    private WebView appBrowserWeb;
     private PlayerView nativePlayerView;
     private ExoPlayer exoPlayer;
     private CastPlayer castPlayer;
@@ -415,7 +421,7 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                         if (req != null && req.getUrl() != null) {
-                            openExternalUrl(req.getUrl().toString());
+                            openInside(req.getUrl().toString());
                         }
                         return true;
                     }
@@ -575,6 +581,104 @@ public class MainActivity extends AppCompatActivity {
                 webView.evaluateJavascript(script, null);
             }
         });
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private void closeInside() {
+        if (appBrowserLayer != null) appBrowserLayer.setVisibility(View.GONE);
+        if (appBrowserWeb != null) appBrowserWeb.loadUrl("about:blank");
+    }
+
+    /** Opens any link that would normally pop a new window (target=_blank, YouTube, external sites)
+     *  inside the app, with its own back + close bar, instead of jumping to Chrome. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private void openInside(String url) {
+        if (url == null || url.isEmpty()) return;
+        if (appBrowserLayer == null) {
+            appBrowserLayer = new FrameLayout(this);
+            appBrowserLayer.setBackgroundColor(Color.BLACK);
+
+            LinearLayout bar = new LinearLayout(this);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setBackgroundColor(Color.parseColor("#111827"));
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            bar.setPadding(dp(4), dp(4), dp(4), dp(4));
+
+            TextView backBtn = new TextView(this);
+            backBtn.setText("\u2039");
+            backBtn.setTextSize(26);
+            backBtn.setTextColor(Color.WHITE);
+            backBtn.setPadding(dp(14), dp(2), dp(14), dp(2));
+            backBtn.setOnClickListener(v -> {
+                if (appBrowserWeb != null && appBrowserWeb.canGoBack()) appBrowserWeb.goBack();
+                else closeInside();
+            });
+
+            final TextView title = new TextView(this);
+            title.setText("");
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(13);
+            title.setSingleLine(true);
+            title.setGravity(Gravity.CENTER_VERTICAL);
+            title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView closeBtn = new TextView(this);
+            closeBtn.setText("\u2715");
+            closeBtn.setTextSize(19);
+            closeBtn.setTextColor(Color.WHITE);
+            closeBtn.setPadding(dp(16), dp(2), dp(16), dp(2));
+            closeBtn.setOnClickListener(v -> closeInside());
+
+            bar.addView(backBtn);
+            bar.addView(title);
+            bar.addView(closeBtn);
+
+            appBrowserWeb = new WebView(this);
+            WebSettings s2 = appBrowserWeb.getSettings();
+            s2.setJavaScriptEnabled(true);
+            s2.setDomStorageEnabled(true);
+            s2.setDatabaseEnabled(true);
+            s2.setMediaPlaybackRequiresUserGesture(false);
+            s2.setJavaScriptCanOpenWindowsAutomatically(true);
+            s2.setSupportMultipleWindows(false);
+            s2.setLoadWithOverviewMode(true);
+            s2.setUseWideViewPort(true);
+            s2.setAllowFileAccess(true);
+            s2.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            if (webView != null) s2.setUserAgentString(webView.getSettings().getUserAgentString());
+            CookieManager.getInstance().setAcceptThirdPartyCookies(appBrowserWeb, true);
+            appBrowserWeb.setBackgroundColor(Color.BLACK);
+            appBrowserWeb.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                    if (req == null || req.getUrl() == null) return false;
+                    String sc = req.getUrl().getScheme();
+                    if (sc == null) return false;
+                    if (sc.equalsIgnoreCase("http") || sc.equalsIgnoreCase("https") || sc.equalsIgnoreCase("file")) return false;
+                    openExternalUrl(req.getUrl().toString());
+                    return true;
+                }
+                @Override
+                public void onPageFinished(WebView v, String u) {
+                    try { title.setText(v.getTitle() == null ? "" : v.getTitle()); } catch (Exception ignored) {}
+                }
+            });
+            appBrowserWeb.setWebChromeClient(new WebChromeClient());
+
+            FrameLayout.LayoutParams webLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            webLp.topMargin = dp(46);
+            FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+
+            appBrowserLayer.addView(appBrowserWeb, webLp);
+            appBrowserLayer.addView(bar, barLp);
+            ((ViewGroup) findViewById(android.R.id.content)).addView(appBrowserLayer,
+                    new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        appBrowserLayer.setVisibility(View.VISIBLE);
+        appBrowserWeb.loadUrl(url);
     }
 
     private void openExternalUrl(String url) {
@@ -1287,6 +1391,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleSmartBack() {
+        // 0. In-app browser layer: back inside it, or close it
+        if (appBrowserLayer != null && appBrowserLayer.getVisibility() == View.VISIBLE) {
+            if (appBrowserWeb != null && appBrowserWeb.canGoBack()) {
+                appBrowserWeb.goBack();
+            } else {
+                closeInside();
+            }
+            return;
+        }
         // 1. If native ExoPlayer overlay is active, close it cleanly first
         if (nativeActive) {
             evalJs("try{if(typeof closePlayer==='function'){closePlayer();}else if(window.NativePlayer){window.NativePlayer.stop();}}catch(e){window.NativePlayer&&window.NativePlayer.stop();}");
