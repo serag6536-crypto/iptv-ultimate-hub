@@ -258,7 +258,15 @@ body.hubWatching #hubBWrap::after{right:0}
   // AES-GCM (WebCrypto), non-extractable key kept in IndexedDB, in-memory decrypted cache.
   // The page boot waits for window.__privReady. Old XOR data migrates automatically.
   // If WebCrypto/IndexedDB is unavailable (insecure context), the old XOR behaviour is kept as a fallback.
-  window.APP_VERSION='29.75.0-hub';
+  window.APP_VERSION='29.76.0-hub';
+/* تحميل أندرويد: downloadStream بيفهم HLS وبيبعث UA/Referer — وبيرجع للقديم لو مش موجود */
+window.androidDownload = function(url, name){
+  try{
+    if (window.Android && Android.downloadStream){ Android.downloadStream(url, name || '', location.href); return true; }
+    if (window.Android && Android.download){ Android.download(url, name || ''); return true; }
+  }catch(e){}
+  return false;
+};
   // ===== V29.9: nothing opens outside the app — window.open is routed into the in-app Hub browser =====
   var _nativeOpen = window.open ? window.open.bind(window) : null;
   window.__openStore = function(u){ return _nativeOpen ? _nativeOpen(u, '_blank', 'noopener') : null; };   // ONLY for Play Store / Microsoft Store / app-install intents
@@ -365,7 +373,7 @@ body.hubWatching #hubBWrap::after{right:0}
   <button type="button" class="ultHideMin" id="ultUpdBtn" title="التحديثات والخلفية">🔄 التحديثات</button>
   <button type="button" id="ultMinBtn" title="طي/توسيع الشريط">▾</button>
 <script>
-/* v29.75.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
+/* v29.76.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
    عشان .sc ياخد padding-bottom مضبوط ومفيش محتوى يتغطى تحته على أى شاشة */
 (function(){
   function syncBarH(){
@@ -4120,7 +4128,7 @@ async function dlExternal(url, name){
   const prev = await OFF.get(m.id).catch(() => null);
   if (prev && prev.done) return toast(ar ? 'محمّل بالفعل' : 'Already saved');
   await OFF.put(m); if (ST.sc === 'dl') showDl();
-  if (window.Android && Android.download){ Android.download(url, name); return toast(ar ? 'بدأ التحميل — تابعه من الإشعارات' : 'Download started', 3500); }
+  if (window.androidDownload && window.androidDownload(url, name)){ return toast(ar ? 'بدأ التحميل — تابعه من الإشعارات' : 'Download started', 3500); }
   if (window.electronAPI && electronAPI.download){ electronAPI.download(url, name); return toast('⬇ Downloads\\FreeIPTV', 3500); }
   // المتصفح: اختيار مكان الحفظ بنفسك (يشمل فلاشة).
   // ممنوع منعًا باتًا فتح الرابط بعنصر <a> — كروم بيتجاهل download للروابط من سيرفر تاني،
@@ -4346,7 +4354,7 @@ function dlProg(m, extra){
 
 function dlLegacy(m){
   const ar = settings.lang === 'ar';
-  if (window.Android && Android.download){ Android.download(m.url, m.name); return toast(ar ? 'بدأ التحميل — تابعه من الإشعارات' : 'Download started', 3500); }
+  if (window.androidDownload && window.androidDownload(m.url, m.name)){ return toast(ar ? 'بدأ التحميل — تابعه من الإشعارات' : 'Download started', 3500); }
   if (window.electronAPI && electronAPI.download){ electronAPI.download(m.url, m.name); return toast('⬇ Downloads\\FreeIPTV', 3500); }
   navigator.clipboard && navigator.clipboard.writeText(`aria2c -c -x16 -s16 -o "${m.name}.${m.ext}" "${m.url}"`);
   toast(ar ? 'السيرفر مانع التحميل من المتصفح (CORS) — تم نسخ أمر aria2 (أو استخدم IDM/ADM)' : 'Server blocks in-browser download (CORS) — aria2 command copied', 5000);
@@ -5477,7 +5485,7 @@ applyLang(); applyPic();
       catch(e){ it.dest = 'inside'; it.status = 'paused'; it.error = 'اتلغى اختيار المكان — اتحول لداخل البرنامج. اختر «قرص خارجي» تاني ودوس استكمال.'; hubDLUpdateMeta(it); hubDLRender(); return it; }
     } else if(it.dest === 'external' && !window.showSaveFilePicker){
       // Android / no picker: native system download (mirrors main program's Android.download / browser fallback)
-      try{ if(window.Android && Android.download){ Android.download(url, it.name); it.status = 'done'; it.note = 'اتسلم لنظام أندرويد — تابعه من الإشعارات'; }
+      try{ if(window.androidDownload && window.androidDownload(url, it.name)){ it.status = 'done'; it.note = 'اتسلم لنظام أندرويد — تابعه من الإشعارات'; }
         else { it.dest = 'inside'; it.status = 'paused'; it.error = 'المتصفح مش بيدعم اختيار المكان — اختر «داخل البرنامج» أو فعّل aria2 من الإعدادات، ودوس استكمال.'; } }
       catch(e){ it.status = 'paused'; it.error = String(e && e.message || e); }
       hubDLUpdateMeta(it); hubDLRender(); return it;
@@ -7627,7 +7635,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
 #ultQuickBar button{padding:5px 8px;font-size:11.5px}
 #ultQuickBar .ultStatus{font-size:10.5px;padding:0 4px}}
 /* مساحة محفوظة أسفل كل شاشة بقدر ارتفاع الشريط السفلي — عشان مفيش محتوى يتخبى تحته */
-.sc{padding-bottom:1.4rem !important}
+.sc{padding-bottom:calc(4.6rem + env(safe-area-inset-bottom)) !important}
 #dbgBtn{bottom:calc(var(--ultBarH, 74px) + 10px) !important;left:8px !important;opacity:.55 !important}
 /* الأزرار العائمة كانت بتقع تحت الشريط — بنرفعها فوقه */
 #ultBtn{bottom:calc(var(--ultBarH, 74px) + 10px) !important}
@@ -8474,7 +8482,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
       msg.textContent = 'جارٍ التحقق من الإصدار…';
       try {
         const d = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.75.0-hub');
+        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.76.0-hub');
         msg.textContent = d.version && d.version !== cur
           ? '🆕 يوجد إصدار أحدث: ' + d.version + ' (الحالي: ' + cur + '). يُنصح بأخذ نسخة احتياطية والتحقق من SHA-256 قبل الاستبدال.'
           : '✅ أنت على أحدث إصدار متاح (' + cur + ').';
@@ -9440,6 +9448,30 @@ window.__nativeMode = function(on){ try{ document.body.classList.toggle('nativeM
     else next = (idx < 0) ? items.length - 1 : (idx - 1 + items.length) % items.length;
     try { items[next].focus(); } catch (err) {}
   }, true);
+})();
+</script>
+<script>
+/* رقم الإصدار ظاهر في الإعدادات — عشان تعرف في ثانية انت على أنهي نسخة */
+(function(){
+  var _orig = window.showSettings;
+  if (typeof _orig !== 'function') return;
+  window.showSettings = async function(){
+    var r = await _orig.apply(this, arguments);
+    try{
+      var el = document.getElementById('sc-settings');
+      if (el){
+        var old = el.querySelector('#verCard');
+        if (old) old.remove();
+        var d = document.createElement('div');
+        d.id = 'verCard';
+        d.className = 'card';
+        d.style.cssText = 'text-align:center;color:var(--mut);font-size:.8rem;direction:ltr;letter-spacing:.3px';
+        d.textContent = 'IPTV Ultimate Hub \u00b7 v' + (window.APP_VERSION || '?');
+        el.appendChild(d);
+      }
+    }catch(e){}
+    return r;
+  };
 })();
 </script>
 </body>
