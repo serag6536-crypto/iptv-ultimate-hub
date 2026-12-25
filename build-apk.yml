@@ -1,0 +1,104 @@
+name: Build Android APK + Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Apply source bundle (bundle.zip)
+        run: |
+          if [ -f bundle.zip ]; then
+            echo "Applying bundle.zip"
+            unzip -o bundle.zip -d .
+          else
+            echo "bundle.zip not found - building from repository files"
+          fi
+          ls -la app/src/main/assets/ | head
+          ls -la app/src/main/java/com/iptv/ultimatehub/
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IPTV-Ultimate-Hub-Android-TV-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  windows:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Apply source bundle (bundle.zip)
+        shell: pwsh
+        run: |
+          if (Test-Path 'bundle.zip') {
+            Write-Host 'Applying bundle.zip'
+            Expand-Archive -Path 'bundle.zip' -DestinationPath '.' -Force
+          } else {
+            Write-Host 'bundle.zip not found - building from repository files'
+          }
+          # only one index.html is stored in the bundle - copy it into the windows app
+          if (Test-Path 'app/src/main/assets/index.html') {
+            Copy-Item 'app/src/main/assets/index.html' 'win/index.html' -Force
+          }
+          Get-ChildItem 'win' | Select-Object Name,Length
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch bundled mpv (main player)
+        shell: pwsh
+        working-directory: win
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $r = Invoke-RestMethod -Uri 'https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest' -Headers @{ 'User-Agent' = 'iptv-hub-ci' }
+          $asset = $r.assets | Where-Object { $_.name -match '^mpv-x86_64-\d{8}-git-.*\.7z$' } | Select-Object -First 1
+          if (-not $asset) { throw 'mpv asset not found in latest release' }
+          Write-Host "Downloading $($asset.name)"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile mpv.7z
+          & 7z x mpv.7z -obin -y | Out-Null
+          if (-not (Test-Path 'bin/mpv.exe')) { throw 'mpv.exe missing after extraction' }
+          Get-Item 'bin/mpv.exe' | Select-Object Name,Length
+
+      - name: Install dependencies
+        working-directory: win
+        run: npm install
+
+      - name: Build Portable + Installer
+        working-directory: win
+        run: npx electron-builder --win portable nsis --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: IPTV-Ultimate-Hub-Windows-EXE
+          path: win/dist/*.exe
+          if-no-files-found: error
