@@ -30,6 +30,7 @@ button:disabled{opacity:.5}
 #hdr{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;background:var(--bg2)}
 #hdr .ttl{flex:1;min-width:0}#hdr b{display:block;font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hdr small{color:var(--mut)}
 .ib{display:flex;align-items:center;justify-content:center;width:2.8rem;height:2.8rem;padding:0;border-radius:14px}
+#bBack.ib{width:3.3rem;height:3.3rem;border-radius:50%}
 main{flex:1;overflow:hidden;position:relative}
 .sc{position:absolute;inset:0;overflow:auto;padding:1rem 1.2rem 2rem;display:none;scroll-behavior:smooth}.sc.on{display:block}
 .card{background:var(--card);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
@@ -37,6 +38,19 @@ main{flex:1;overflow:hidden;position:relative}
 .tile{background:linear-gradient(160deg,var(--card2),var(--card));border-radius:22px;min-height:10rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;cursor:pointer;font-size:1.35rem;font-weight:700;border:2px solid #ffffff10}
 .tile svg{width:3.4rem;height:3.4rem;color:var(--acc)}
 .tile.big{min-height:15rem}
+/* ── V29.67: الشاشة الرئيسية = 4 فولدرات مرتبة + شرائح للمهام السريعة ── */
+.homeList{display:flex;flex-direction:column;gap:.7rem}
+.homeRow{display:flex;align-items:center;gap:.9rem;background:linear-gradient(120deg,var(--card2),var(--card));border:2px solid #ffffff10;border-radius:18px;padding:.95rem 1.1rem;min-height:4.7rem;cursor:pointer}
+.homeRow .hi{flex:0 0 auto;width:2.9rem;height:2.9rem;border-radius:15px;display:flex;align-items:center;justify-content:center;background:#ffffff10}
+.homeRow .hi svg{width:1.7rem;height:1.7rem;color:var(--acc)}
+.homeRow .ht{flex:1 1 auto;min-width:0}
+.homeRow .ht b{display:block;font-size:1.05rem;font-weight:800}
+.homeRow .ht small{display:block;font-size:.76rem;color:var(--mut);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homeRow .ha{flex:0 0 auto;color:var(--mut);font-size:1.5rem;line-height:1}
+.homeRow:focus,.homeRow:hover{outline:3px solid var(--acc);outline-offset:2px}
+.homeChips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
+.homeChips button{padding:.5rem .85rem;border-radius:999px;font-size:.8rem;min-height:0}
+.homeChips button:focus{outline:3px solid var(--acc);outline-offset:2px}
 .folds{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:.9rem}
 .fold{display:flex;align-items:center;gap:1rem;background:linear-gradient(120deg,var(--card2),var(--card));border-radius:20px;padding:1.1rem 1.2rem;min-height:5.6rem;cursor:pointer;border:2px solid #ffffff10}
 .fold .ic{width:3.4rem;height:3.4rem;border-radius:14px;background:#ffffff12;display:flex;align-items:center;justify-content:center;color:var(--acc);flex:none}
@@ -71,6 +85,10 @@ label{display:block;color:var(--mut);margin:.8rem 0 .3rem;font-size:.9rem}
 #banner img{width:3.2rem;height:3.2rem;object-fit:contain}#banner b{font-size:1.4rem;display:block}#banner small{color:#cfd6e4}
 #hud{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#000b;padding:.6rem 1.2rem;border-radius:30px;opacity:0;transition:.15s;pointer-events:none;white-space:nowrap}
 #sub{position:absolute;left:6%;right:6%;bottom:7%;text-align:center;line-height:1.5;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;white-space:pre-line;z-index:3}
+body.nativeMode,body.nativeMode #player,body.nativeMode main,body.nativeMode .wrap{background:transparent!important}
+body.nativeMode #video,body.nativeMode #st,body.nativeMode #banner,body.nativeMode #hud,body.nativeMode #sub{display:none!important}
+body.nativeMode #pbot{background:linear-gradient(transparent,#000c)!important}
+:focus{outline:2px solid #38bdf8!important;outline-offset:2px;border-radius:8px}
 #ptop,#pbot{position:absolute;left:0;right:0;padding:.8rem 1.2rem;transition:opacity .2s}
 #ptop{top:0;background:linear-gradient(#000d,transparent);display:flex;gap:.8rem;align-items:center}
 #pbot{bottom:0;background:linear-gradient(transparent,#000e);padding-bottom:calc(.8rem + env(safe-area-inset-bottom))}
@@ -164,14 +182,21 @@ body.hubWatching #hubBWrap #hubBFrame{transform:none !important}
 #hubDLManager label{display:inline-flex;align-items:center;gap:.25rem;margin:.2rem .7rem .2rem 0;font-weight:600}
 /* V29.8 — phones: compact header + compact Hub toolbar (the site frame was pushed ~1000px down by ~8 rows of buttons) */
 @media (max-width:700px){
-  header, #hdr{flex-wrap:wrap;gap:.35rem .4rem}
+  /* V29.69 — زرار الخروج اتشال من الهيدر (كان بيلف وينزل تحت الإصبع فيقفل الصفحة)، والأزرار بقت 36px عشان تدخل في سطر واحد على 360px */
+  header, #hdr{flex-wrap:wrap;gap:.3rem .3rem}
   #hdr .ttl{order:10;flex:1 0 100%;min-width:0}
   #hdr .ttl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #hdr .ttl small, #hS{display:block;font-size:.72rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #hdr .ib{width:42px;height:42px}
-  #hubBToolbar{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:max-content;gap:.35rem!important;overflow-x:auto;overflow-y:hidden;margin-bottom:.45rem!important;padding-bottom:.3rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  #hubBToolbar::-webkit-scrollbar{display:none}
-  #hubBToolbar button{padding:.3rem .65rem;font-size:.78rem;min-height:36px;white-space:nowrap;border-radius:10px}
+  #hdr .ib{width:36px;height:36px;border-radius:11px;flex:0 0 auto}
+  #hdr .ib svg{width:20px;height:20px}
+  #hdr #bBack.ib{width:44px;height:44px;border-radius:50%}
+  #hdr #bBack.ib svg{width:26px;height:26px}
+  #hubBToolbar.hubBar{gap:.3rem!important;margin-bottom:.45rem!important}
+  #hubBToolbar.hubBar .hubIc{width:2.45rem;height:2.45rem;border-radius:11px;font-size:1rem}
+  #hubBToolbar.hubBar #hubBAddr{height:2.45rem;font-size:.84rem}
+  #hubBToolbar.hubBar .hubGo{height:2.45rem;padding:0 .7rem;font-size:.82rem}
+  #hubBMore{grid-template-columns:repeat(auto-fill,minmax(8.2rem,1fr))!important;padding:.55rem!important}
+  #hubBMore button{font-size:.74rem!important;padding:.45rem .4rem!important;min-height:2.3rem!important}
   .hubToolRow{display:flex!important;flex-wrap:nowrap!important;gap:.35rem;overflow-x:auto;margin-bottom:.4rem;scrollbar-width:none;align-items:center}
   .hubToolRow::-webkit-scrollbar{display:none}
   .hubToolRow > *{flex:0 0 auto;white-space:nowrap}
@@ -181,6 +206,20 @@ body.hubWatching #hubBWrap #hubBFrame{transform:none !important}
   #hubTabsBar button{padding:.3rem .75rem;font-size:.8rem;min-height:34px;border-radius:10px}
   #hubBAddrBar + p{font-size:.72rem;line-height:1.35;margin:.3rem 0}
 }
+/* V29.65 — شريط المتصفح المختصر: 6 عناصر بس في صف واحد، وكل الباقي جوه ⋮ */
+#hubBToolbar.hubBar{display:flex;align-items:center;gap:.4rem;margin:0 0 .6rem;flex-wrap:nowrap}
+#hubBToolbar.hubBar .hubIc{flex:0 0 auto;width:2.7rem;height:2.7rem;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;line-height:1;min-width:0}
+#hubBToolbar.hubBar #hubBAddr{flex:1 1 auto;min-width:0;height:2.7rem}
+#hubBToolbar.hubBar .hubGo{flex:0 0 auto;height:2.7rem;padding:0 .9rem;border-radius:12px;font-weight:800}
+#hubBToolbar.hubBar .hubMoreBtn{font-size:1.3rem;font-weight:900}
+#hubBMore{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.45rem;min-height:46vh;max-height:72vh;overflow:auto;background:#0f131a;border:1px solid #ffffff1a;border-bottom:0;border-radius:18px 18px 0 0;padding:.7rem .7rem calc(.9rem + env(safe-area-inset-bottom));margin:0;box-shadow:0 -14px 44px #000000d9}
+#hubBMore[hidden]{display:none}
+#hubBMoreBk{position:fixed;inset:0;z-index:9997;background:#000000a8}
+#hubBMoreBk[hidden]{display:none}
+#hubBMore .hubMoreHd{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:.85rem;color:#cbd5e1;font-weight:800;margin:0 0 .15rem;padding:0 .15rem .35rem;border-bottom:1px solid #ffffff14}
+#hubBMore .hubMoreX{width:2rem;height:2rem;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:.9rem!important;line-height:1}
+#hubBMore button{padding:.5rem .55rem;border-radius:11px;font-size:.78rem;min-height:2.45rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+body.hubWatching #hubBMore{display:none!important}
 /* V29.9 — Hub: duplicates removed (hidden, handlers stay harmless). Kept: فتح / بحث / ملء الشاشة / حظر النوافذ / منع الإعلانات / إرسال-تحميل */
 #hubBRotate,#hubBPiP,#hubBVol,#hubBWatch,#hubBVideoFill,#hubBZoomIn,#hubBZoomOut,#hubBFull,#hubZoomLabel,#hubOpenExt,#hubNewExt,[data-openext]{display:none!important}
 body.hubWatching #dbgBtn,body.hubWatching #dbgPanel,body.hubWatching #ultBtn,body.hubWatching #ultPip{display:none!important}
@@ -219,7 +258,7 @@ body.hubWatching #hubBWrap::after{right:0}
   // AES-GCM (WebCrypto), non-extractable key kept in IndexedDB, in-memory decrypted cache.
   // The page boot waits for window.__privReady. Old XOR data migrates automatically.
   // If WebCrypto/IndexedDB is unavailable (insecure context), the old XOR behaviour is kept as a fallback.
-  window.APP_VERSION='29.49.0-hub';
+  window.APP_VERSION='29.75.0-hub';
   // ===== V29.9: nothing opens outside the app — window.open is routed into the in-app Hub browser =====
   var _nativeOpen = window.open ? window.open.bind(window) : null;
   window.__openStore = function(u){ return _nativeOpen ? _nativeOpen(u, '_blank', 'noopener') : null; };   // ONLY for Play Store / Microsoft Store / app-install intents
@@ -241,14 +280,14 @@ body.hubWatching #hubBWrap::after{right:0}
 
   Storage.prototype.setItem=function(k,v){
     if(SEC){
-      if(k==='iptv_profiles'){ cache.prof=String(v); dirty.prof=true; if(ready) persist('iptv_profiles_enc2', cache.prof); return; }
+      if(k==='iptv_profiles'){ cache.prof=String(v); dirty.prof=true; try{ _set.call(localStorage,'iptv_profiles_bak', String(v)); }catch(_e){} if(ready) persist('iptv_profiles_enc2', cache.prof); return; }
       if(k==='iptv_settings'){ try{ var o=JSON.parse(String(v)); if(o && typeof o==='object' && 'aiKey' in o){ if(ready || o.aiKey){ cache.ai=o.aiKey||''; dirty.ai=true; if(ready) persist('iptv_aikey_enc', cache.ai); } delete o.aiKey; v=JSON.stringify(o); } }catch(e){} }
     } else if(k==='iptv_profiles'){ try{ return _set.call(this,'iptv_profiles_enc', xenc(String(v))); }catch(e){ return _set.call(this,k,v); } }
     return _set.call(this,k,v);
   };
   Storage.prototype.getItem=function(k){
     if(k==='iptv_profiles'){
-      if(SEC) return cache.prof;
+      if(SEC){ var _c=cache.prof; if(_c===null || _c===undefined || _c==='' || _c==='[]'){ try{ var _b=_get.call(this,'iptv_profiles_bak'); if(_b && _b!=='[]') return _b; }catch(_e){} } return _c; }
       var enc=_get.call(this,'iptv_profiles_enc'); if(enc){ var dec=xdec(enc); if(dec!==null) return dec; } return _get.call(this,k);
     }
     return _get.call(this,k);
@@ -265,6 +304,7 @@ body.hubWatching #hubBWrap::after{right:0}
       var e2=_get.call(localStorage,'iptv_profiles_enc2'), legEnc=_get.call(localStorage,'iptv_profiles_enc'), legPlain=_get.call(localStorage,'iptv_profiles');
       var loaded=null, migrated=false;
       if(e2){ try{ loaded=await aesDec(e2); }catch(e){ console.warn('priv: cannot decrypt stored profiles'); window.__privLost = true; try{ _set.call(localStorage,'iptv_profiles_enc2_lost', e2); }catch(_){} } }
+      if(loaded===null || loaded==='' || loaded==='[]'){ try{ var bak=_get.call(localStorage,'iptv_profiles_bak'); if(bak && bak!=='[]'){ loaded=bak; console.warn('priv: recovered profiles from safety copy'); } }catch(_e){} }
       var leg=null;
       if(legEnc){ leg=xdec(legEnc); }
       if(leg===null && legPlain){ leg=legPlain; }
@@ -296,7 +336,7 @@ body.hubWatching #hubBWrap::after{right:0}
  <header id="hdr">
   <button class="ib" id="bBack" data-f></button>
   <div class="ttl"><b id="hT">Free IPTV</b><small id="hS"></small></div>
-  <button class="ib" id="fbBtn" data-f title="مواعيد المباريات والنتائج وملخص الأهداف" aria-label="المباريات" style="font-size:15px">⚽</button><button class="ib" id="layBtn" data-f title="تغيير الثيم وتقسيمة الواجهة" aria-label="تغيير الشكل" style="font-size:15px">🎨</button><button class="ib" id="socFolderBtn" data-f title="فيديو وسوشيال (يوتيوب + تيك توك)" aria-label="فيديو وسوشيال" style="font-size:15px">▶️</button><button class="ib" id="gSearchBtn" data-f title="بحث شامل" aria-label="بحث شامل" style="font-size:16px">🌐</button><button class="ib" id="bSearch" data-f></button><button class="ib" id="bHome" data-f></button><button class="ib" id="bSet" data-f></button><button class="ib" id="bExit" data-f></button>
+  <button class="ib" id="fbBtn" data-f title="مواعيد المباريات والنتائج وملخص الأهداف" aria-label="المباريات" style="font-size:15px">⚽</button><button class="ib" id="layBtn" data-f title="تغيير الثيم وتقسيمة الواجهة" aria-label="تغيير الشكل" style="font-size:15px">🎨</button><button class="ib" id="socFolderBtn" data-f title="فيديو وسوشيال (يوتيوب + تيك توك)" aria-label="فيديو وسوشيال" style="font-size:15px">▶️</button><button class="ib" id="gSearchBtn" data-f title="بحث شامل" aria-label="بحث شامل" style="font-size:16px">🌐</button><button class="ib" id="bSearch" data-f></button><button class="ib" id="bHome" data-f></button><button class="ib" id="bSet" data-f></button>
  </header>
  <main>
   <section class="sc" id="sc-servers">
@@ -337,9 +377,12 @@ const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LS = { get(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const settings = Object.assign({showDbg:true, proxy:'', theme:'classic', lang:'ar', dataSaver:false, qMode:'balanced', cacheMode:'normal', cacheMB:'64', thumbs:'on', aiLearn:true, audioOut:'auto', audioLang:'', hiddenLow:true, abrSmart:true, predBuf:true, stabProt:true, netAware:true, netForce:'auto', qModeM:'saver', thumbsM:'on', cacheModeM:'long', dlM:'wifi', dlWatch:'pause', dlEngine:'built-in', dayMB:'0', monMB:'0', budgetAlerts:true, budgetAct:'alert', autoFallback:true, startLow:true, autoLast:false, aria2Rpc:'', aria2Secret:'', extPlayer:'auto', extHelper:'', aiKey:'', aiBase:'https://api.groq.com/openai/v1', autoSub:true, forceEngine:'', pin:'', newest:true, epgUrl:''}, LS.get('iptv_settings', {}));
-const saveSettings = () => LS.set('iptv_settings', settings);
-try { if (!localStorage.getItem('iptv_autolast_off_v1')){ settings.autoLast = false; saveSettings(); localStorage.setItem('iptv_autolast_off_v1', '1'); } } catch {}
+const settings = Object.assign({adblock:true, dsMax:false, autoLowSib:true, showDbg:true, proxy:'', theme:'classic', lang:'ar', dataSaver:false, qMode:'balanced', cacheMode:'normal', cacheMB:'64', thumbs:'on', aiLearn:true, audioOut:'auto', audioLang:'', hiddenLow:true, abrSmart:true, predBuf:true, stabProt:true, netAware:true, netForce:'auto', qModeM:'saver', thumbsM:'on', cacheModeM:'long', dlM:'wifi', dlWatch:'pause', dlEngine:'built-in', dayMB:'0', monMB:'0', budgetAlerts:true, budgetAct:'alert', autoFallback:true, startLow:true, autoLast:false, aria2Rpc:'', aria2Secret:'', extPlayer:'auto', extHelper:'', aiKey:'', aiBase:'https://api.groq.com/openai/v1', autoSub:true, forceEngine:'', pin:'', newest:true, epgUrl:''}, LS.get('iptv_settings', {}));
+const _dsMode = () => settings.dataSaver ? (settings.dsMax ? 'max' : 'saver') : (settings.qMode === 'saver' ? 'saver' : (settings.qMode === 'balanced' ? 'balanced' : 'off'));
+const saveSettings = () => { LS.set('iptv_settings', settings); try { if (window.Android && Android.setDataSaver) Android.setDataSaver(_dsMode()); } catch(e) {} try { if (window.Android && Android.setAdblock) Android.setAdblock(settings.adblock !== false); } catch(e) {} };
+try { if (window.Android && Android.setDataSaver) Android.setDataSaver(settings.dataSaver ? (settings.dsMax ? 'max' : 'saver') : 'off'); } catch(e) {}
+try { if (window.Android && Android.setAdblock) Android.setAdblock(settings.adblock !== false); } catch(e) {}
+try { if (!localStorage.getItem('iptv_autolast_on_v2')){ settings.autoLast = true; saveSettings(); localStorage.setItem('iptv_autolast_on_v2', '1'); } } catch {}
 
 /* ───────────── Network ───────────── */
 function viaProxy(url){
@@ -498,6 +541,24 @@ function nfetch(url, opts, extra){
   const h = Object.assign({'X-IPTV-UA':'VLC/3.0.20 LibVLC/3.0.20'}, (opts && opts.headers) || {}, (extra && extra.h) || {});
   return fetch(url, Object.assign({}, opts, {headers:h}));
 }
+// V29.70 — جسر شبكة أصلي: Cookie و User-Agent و Referer ممنوعين في المتصفح،
+// وده اللي كان بيخلّي بوابات Stalker ترد "Failed to fetch". الجسر بيبعتهم من Java.
+const HTTP_BRIDGE = () => (window.Android && window.Android.httpFetch) ? 'a'
+  : ((window.electronAPI && window.electronAPI.httpFetchSync) ? 'e' : '');
+function nativeHttp(url, headers, timeoutMs){
+  try {
+    const kind = HTTP_BRIDGE();
+    if (!kind) return null;
+    const hj = JSON.stringify(headers || {}), to = timeoutMs || 25000;
+    const raw = kind === 'a'
+      ? window.Android.httpFetch(url, hj, to)
+      : window.electronAPI.httpFetchSync(url, hj, to);
+    const j = JSON.parse(raw || '{}');
+    if (typeof j.body !== 'string') j.body = '';
+    return j;
+  } catch (e) { return { ok:false, status:0, body:'', err:'bridge: ' + (e && e.message) }; }
+}
+
 function normMac(m){
   let s = String(m || '').trim().toUpperCase().replace(/-/g, ':');
   if (/^[0-9A-F]{12}$/.test(s)) s = s.match(/.{2}/g).join(':');
@@ -507,10 +568,20 @@ function normMac(m){
 class StalkerClient {
   constructor(p){ this.p = p; this.mac = normMac(p.mac || p.username); this.summary = ''; this.ep = null; this.tok = null; this.live = null; this.exp = ''; }
   async req(url){
+    const ref = (this.origin || '') + '/c/';
+    // الهيدرز اللي البوابة بتقراها فعلاً (MAG protocol) — المتصفح بيمنعها كلها، فبنسيبها للجسر
+    const h = { 'Cookie': `mac=${this.mac}; stb_lang=en; timezone=GMT`, 'User-Agent': ST_UA, 'Referer': ref, 'X-User-Agent': 'Model: MAG250; Link: WiFi' };
+    if (this.tok) h['Authorization'] = 'Bearer ' + this.tok;
+    const nat = nativeHttp(url, h, 25000);
+    if (nat){
+      if (!nat.ok) throw new Error('HTTP ' + nat.status + (nat.err ? ' — ' + nat.err : ''));
+      return nat.body;
+    }
+    // احتياطي للمتصفح: نفس المحاولة القديمة (غالبًا هترفض، وده متوقع)
     const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
-    const h = {'X-IPTV-UA':ST_UA, 'X-IPTV-Cookie':`mac=${this.mac}; stb_lang=en; timezone=GMT`, 'X-IPTV-Referer':this.origin + '/c/', 'X-User-Agent':'Model: MAG250; Link: WiFi'};
-    if (this.tok) h['X-IPTV-Auth'] = 'Bearer ' + this.tok;
-    try { const r = await nfetch(url, {signal:c.signal}, {h}); if (!r.ok) throw new Error('HTTP ' + r.status); const tx = await r.text(); cntMeta(r, tx); return tx; }
+    const bh = {'X-IPTV-UA':ST_UA, 'X-IPTV-Cookie':`mac=${this.mac}; stb_lang=en; timezone=GMT`, 'X-IPTV-Referer':ref, 'X-User-Agent':'Model: MAG250; Link: WiFi'};
+    if (this.tok) bh['X-IPTV-Auth'] = 'Bearer ' + this.tok;
+    try { const r = await nfetch(url, {signal:c.signal}, {h:bh}); if (!r.ok) throw new Error('HTTP ' + r.status); const tx = await r.text(); cntMeta(r, tx); return tx; }
     catch (e) { throw e.name === 'AbortError' ? new Error('انتهت مهلة البوابة') : e; } finally { clearTimeout(t); }
   }
   cands(){
@@ -544,7 +615,7 @@ class StalkerClient {
     catch (e) { if (retry){ this.tok = null; return this.js(params, false); } throw e; }
   }
   async auth(){
-    if (!NATIVE()) throw new Error('Stalker/MAC بيشتغل في تطبيق أندرويد أو ويندوز فقط — المتصفح بيمنع إرسال هيدر Cookie');
+    if (!HTTP_BRIDGE()) throw new Error('Stalker بيحتاج تطبيق الأندرويد أو ويندوز (فيهم جسر الشبكة). المتصفح بيمنع إرسال هيدرز MAC فالبوابة بترفض.');
     await this.handshake();
     const g = await this.js({type:'itv', action:'get_genres'});
     if (!g || typeof g !== 'object') throw new Error('البوابة رفضت الـ MAC ده');
@@ -612,7 +683,7 @@ function applyLang(){
   document.body.dataset.theme = settings.theme;
   $$('[data-i]').forEach(e => e.textContent = T(e.dataset.i)); $$('[data-i-ph]').forEach(e => e.placeholder = T(e.dataset.iPh));
   $('#xGo').textContent = T('connect'); $('#mGo').textContent = T('connect'); $('#sGo').textContent = T('connect');
-  $('#bBack').innerHTML = ic('back'); $('#bSearch').innerHTML = ic('search'); $('#bHome').innerHTML = ic('home'); $('#bSet').innerHTML = ic('gear'); $('#bExit').innerHTML = ic('exit'); $('#xEye').innerHTML = ic('eye');
+  $('#bBack').innerHTML = ic('back', 28); $('#bSearch').innerHTML = ic('search'); $('#bHome').innerHTML = ic('home'); $('#bSet').innerHTML = ic('gear'); { const _bx = $('#bExit'); if (_bx) _bx.innerHTML = ic('exit'); } $('#xEye').innerHTML = ic('eye');
   $('#pBack').innerHTML = ic('back'); $('#pX').innerHTML = ic('close'); $('#mp0').textContent = $('#mp1').textContent = T('open') + ' …';
 }
 
@@ -621,15 +692,57 @@ let client = null, ZAP = null;
 const NAVS = [], ST = {sc:'servers', kind:'', cats:[], cat:null, items:[], q:'', title:''};
 const toast = (t, ms = 2200) => { const e = $('#toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.opacity = 0, ms); };
 const msg = (el, t, c = 'err') => { el.innerHTML = t ? `<div class="msg ${c}">${esc(t)}</div>` : ''; };
+/* ─── الرجوع لنفس المكان + عدم خطف الفوكس من خانة الكتابة ───
+   _navSel: مفتاح العنصر اللي اتفتح (عشان نرجّع الفوكس عليه)
+   _restoreNav: {top, sel} بتتحط قبل الرسم وبتتنفّذ بعده في show() */
+let _navSel = null, _restoreNav = null;
+function isTyping(){
+  const a = document.activeElement;
+  if (!a) return false;
+  return a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable;
+}
 function show(sc, title, sub){
   ST.sc = sc; $$('.sc').forEach(s => s.classList.toggle('on', s.id === 'sc-' + sc));
   $('#hT').textContent = title || 'Free IPTV'; $('#hS').textContent = sub !== undefined ? sub : (client ? (client.p.name + (client.summary ? ' • ' + client.summary : '')) : '');
   $('#bBack').classList.toggle('hide', sc === 'servers' && !NAVS.length); $('#bSearch').classList.toggle('hide', !['list', 'home'].includes(sc));
-  setTimeout(() => { const f = $('#sc-' + sc + ' [data-f]') || $('#bBack'); f && f.focus && f.focus(); }, 60);
+  setTimeout(() => {
+    // المستخدم بيكتب → ممنوع نخطف منه الفوكس (كان بيمنعه يكمل الكلمة والبحث بيرجّعه لفوق)
+    if (isTyping()) { _restoreNav = null; return; }
+    const box = $('#sc-' + sc);
+    if (_restoreNav){
+      const r = _restoreNav; _restoreNav = null;
+      if (!box) return;
+      let done = false;
+      if (r.sel){ const t = box.querySelector(r.sel); if (t){ try { t.focus({preventScroll:true}); done = true; } catch(e){ try { t.focus(); done = true; } catch(e2){} } } }
+      if (r.top >= 0){ const prev = box.style.scrollBehavior; box.style.scrollBehavior = 'auto'; box.scrollTop = r.top; box.style.scrollBehavior = prev; }
+      if (done) return;
+      if (r.top >= 0) return;
+    }
+    const f = $('#sc-' + sc + ' [data-f]') || $('#bBack'); f && f.focus && f.focus();
+  }, 60);
 }
-const snap = () => ({sc:ST.sc, kind:ST.kind, cats:ST.cats, cat:ST.cat, items:ST.items, q:ST.q, title:ST.title, hist:ST.hist, hk:ST.hk, favView:ST.favView});
-function push(){ NAVS.push(snap()); }
-function restore(s){ Object.assign(ST, s, {q:''}); $('#q').value = ''; render(); }
+const snap = () => {
+  const box = $('#sc-' + ST.sc);
+  let sel = _navSel;
+  if (!sel){
+    const a = document.activeElement;
+    if (a && box && box.contains(a) && a.dataset){
+      if (a.dataset.i !== undefined) sel = '[data-i="' + a.dataset.i + '"]';
+      else if (a.dataset.c !== undefined) sel = '[data-c="' + String(a.dataset.c).replace(/"/g, '\\"') + '"]';
+      else if (a.id) sel = '#' + a.id;
+    }
+  }
+  return {sc:ST.sc, kind:ST.kind, cats:ST.cats, cat:ST.cat, items:ST.items, q:ST.q, qraw:($('#q') ? $('#q').value : ''),
+          title:ST.title, hist:ST.hist, hk:ST.hk, favView:ST.favView,
+          top: box ? box.scrollTop : -1, sel: sel || null};
+};
+function push(){ NAVS.push(snap()); _navSel = null; }
+function restore(s){
+  Object.assign(ST, s, {q: s.q || ''});
+  if ($('#q')) $('#q').value = s.qraw || '';
+  _restoreNav = {top: (s.top === undefined || s.top === null) ? -1 : s.top, sel: s.sel || null};
+  render();
+}
 function render(){
   if (ST.sc === 'servers') return showServers();
   if (ST.sc === 'home') return showHome();
@@ -648,7 +761,7 @@ window.__back = () => { if (back()) return true; return false; };
 $('#bBack').onclick = back; $('#bHome').onclick = () => { if (client){ NAVS.length = 0; showHome(); } else showServers(); };
 $('#bSet').onclick = () => { push(); showSettings(); };
 $('#bSearch').onclick = () => { if (ST.sc === 'home'){ push(); startList('live', true); } else { $('#q').focus(); } };
-$('#bExit').onclick = () => exitApp();
+{ const _bx2 = $('#bExit'); if (_bx2) _bx2.onclick = () => exitApp(); }
 function exitApp(){
   try { if (window.electronAPI && electronAPI.quit){ electronAPI.quit(); return; } if (window.Android && Android.exit){ Android.exit(); return; } } catch {}
   window.close(); setTimeout(() => toast('المتصفح لا يسمح بإغلاق التبويب — اقفله بإيدك (Ctrl+W)', 4000), 300);
@@ -730,14 +843,42 @@ async function inspector(p){
 /* ═════════ الرئيسية: فولدرات كبيرة وواضحة ═════════ */
 function showHome(){
   const ti = (k, i, a) => `<div class="tile" data-f tabindex="0" data-k="${k}">${ic(i)}<span>${T(a || k)}</span></div>`;
-  $('#tiles').innerHTML = ti('live', 'tv') + ti('movies', 'film') + ti('series', 'film') + ti('kids', 'kids') + ti('fav', 'star') + ti('hist', 'history') + ti('hub', 'grid') + ti('multi', 'grid') + ti('dl', 'download') + ti('srv', 'server') + ti('set', 'gear');
-  $$('#tiles .tile').forEach(t => t.classList.add('big')); ST.sc = 'home';
+  $('#tiles').innerHTML =
+      ti('iptv', 'tv', 'IPTV')
+    + ti('hub', 'grid')
+    + ti('multi', 'grid')
+    + ti('srv', 'server')
+    + ti('dl', 'download')
+    + ti('fav', 'star')
+    + ti('hist', 'history')
+    + ti('set', 'gear');
+  $$('#tiles .tile').forEach(t => t.classList.add('big'));
+  ST.sc = 'home';
   show('home', client ? client.p.name : 'Free IPTV');
 }
+
+/* فولدر IPTV — بيفتح بعد الدخول على السيرفر، بنفس شكل الفولدرات الكبيرة */
+function showIptvFolder(){
+  const ti = (k, i, a) => `<div class="tile" data-f tabindex="0" data-k="${k}">${ic(i)}<span>${a}</span></div>`;
+  $('#tiles').innerHTML =
+      ti('live',   'tv',   'البث المباشر')
+    + ti('movies', 'film', 'الأفلام')
+    + ti('series', 'film', 'المسلسلات')
+    + ti('kids',   'kids', 'كرتون / أطفال');
+  $$('#tiles .tile').forEach(t => t.classList.add('big'));
+  ST.sc = 'home';
+  show('home', 'IPTV');
+}
+
 $('#tiles').onclick = e => {
-  const t = e.target.closest('.tile'); if (!t) return; const k = t.dataset.k; push();
+  const t = e.target.closest('[data-k]'); if (!t) return; const k = t.dataset.k;
+  if (k === 'iptv'){ push(); return showIptvFolder(); }
+  push();
   if (k === 'live') startList('live'); else if (k === 'movies') startList('movie'); else if (k === 'series') startList('series'); else if (k === 'kids') startList('kids');
-  else if (k === 'hub'){ hubRoot(); } else if (k === 'fav') showFav(); else if (k === 'hist') showHist(); else if (k === 'multi') openMulti(); else if (k === 'dl') showDl(); else if (k === 'srv') showServers(); else showSettings();
+  else if (k === 'hub'){ hubRoot(); }
+  else if (k === 'yt'){ const b = document.getElementById('socFolderBtn'); if (b) b.click(); else toast('فيديو وسوشيال مش متاح'); }
+  else if (k === 'plat'){ if (typeof window.__openPlatforms === 'function') window.__openPlatforms(); else { hubRoot(); } }
+  else if (k === 'fav') showFav(); else if (k === 'hist') showHist(); else if (k === 'multi') openMulti(); else if (k === 'dl') showDl(); else if (k === 'srv') showServers(); else showSettings();
 };
 
 /* ═════════ القوائم: فولدرات ← عناصر ═════════ */
@@ -810,7 +951,8 @@ $('#lst').onclick = async e => {
   const hb = e.target.closest('[data-hide]');
   if (hb){ e.stopPropagation(); const id = hb.dataset.hide; const arr = hiddenCats(); if (!arr.some(h => h.kind === ST.kind && String(h.id) === String(id))){ const cat = ST.cats.find(x => String(x.id) === String(id)); arr.push({kind:ST.kind, id:id, name: cat ? cat.name : id}); setHiddenCats(arr); } toast('🚫 اتخفى القسم — ترجّعه من الإعدادات > الأقسام المخفية'); drawFolders(); return; }
   const c = e.target.closest('[data-c]');
-  if (c){ const cat = ST.cats.find(x => x.id === c.dataset.c); if (settings.pin && ADULT.test(cat.name) && !(await askPin())) return; push(); return openFolder(cat); }
+  if (c){ const cat = ST.cats.find(x => x.id === c.dataset.c); if (settings.pin && ADULT.test(cat.name) && !(await askPin())) return;
+    _navSel = '[data-c="' + String(c.dataset.c).replace(/"/g, '\\"') + '"]'; push(); return openFolder(cat); }
   const it = e.target.closest('[data-i]'); if (it) return openItem(+it.dataset.i);
   const s = e.target.closest('[data-star]'); if (s) { favToggle(ST.view[+s.dataset.star]); drawItems(); }
 };
@@ -936,6 +1078,7 @@ $('#pz').oninput = e => document.documentElement.style.setProperty('--pw', e.tar
 function openItem(i){
   const it = ST.view[i]; if (!it) return;
   if (it.kind === 'live') return playItem(it, {list:ST.view, idx:i});
+  _navSel = '[data-i="' + i + '"]';
   push(); showDetail(it);
 }
 function showFav(){ const items = Object.values(fav()).filter(x => true); Object.assign(ST, {kind:'fav', hist:false, cats:[], cat:'fav', items, q:'', title:T('fav')}); drawItems(); }
@@ -1183,7 +1326,37 @@ function setSt(t){ $('#st').classList.toggle('hide', !t); $('#stT').textContent 
 function hud(t, ms = 1000){ const h = $('#hud'); h.textContent = t; h.style.opacity = 1; clearTimeout(hud.t); hud.t = setTimeout(() => h.style.opacity = 0, ms); }
 function banner(it, n){ $('#bnT').textContent = (n ? n + '  ' : '') + it.name; $('#bnS').textContent = it.group || ''; THUMB.set($('#bnI'), thumbOk(it.logo) ? it.logo : ''); $('#bnI').style.display = thumbOk(it.logo) ? '' : 'none'; const b = $('#banner'); b.style.opacity = 1; clearTimeout(banner.t); banner.t = setTimeout(() => b.style.opacity = 0, 3500); }
 
+function pickLowerSibling(item, list){
+  try {
+    if (!item || !Array.isArray(list) || list.length < 2) return null;
+    const tk = n => n.toLowerCase().replace(/[\[\]\(\)\|\-_:]+/g, ' ').split(/\s+/).filter(Boolean), stems = new Map();
+    for (const it of list){ const t = tk(it.name || ''); if (t.length > 1){ const k = t.slice(0, -1).join(' '); (stems.get(k) || stems.set(k, new Set()).get(k)).add(t.at(-1)); } }
+    const cnt = new Map(); for (const st of stems.values()) if (st.size > 1) for (const w of st) cnt.set(w, (cnt.get(w) || 0) + 1);
+    const tiers = new Set([...cnt].filter(([, c]) => c >= 2).map(([w]) => w));
+    const base = n => { const t = tk(String(n || '').replace(QTOK, ' ')); if (t.length > 1 && tiers.has(t.at(-1))) t.pop(); return t.join(' '); };
+    const rank = n => /360/.test(n) ? 1 : /\bsd\b|480/i.test(n) ? 2 : /fhd|1080/i.test(n) ? 4 : /4k|uhd/i.test(n) ? 5 : /\bhd\b|720/i.test(n) ? 3 : tiers.has(tk(n).at(-1)) ? 3.5 : 3;
+    const b = base(item.name), r = rank(item.name);
+    let best = null, bestR = 99;
+    for (const x of list){
+      if (!x || x === item || x.kind !== item.kind) continue;
+      if (base(x.name) !== b) continue;
+      const rr = rank(x.name);
+      if (rr < r && rr < bestR){ best = x; bestR = rr; }
+    }
+    return best;
+  } catch (e) { return null; }
+}
 async function playItem(item, ctx){
+  try {
+    PL._mpvOn = false;
+    if (settings.dataSaver && settings.autoLowSib && ctx && Array.isArray(ctx.list) && item && item.kind === 'live'){
+      const low = pickLowerSibling(item, ctx.list);
+      if (low){
+        item = low; ctx = { list: ctx.list, idx: ctx.list.indexOf(low) };
+        toast((settings.lang === 'ar' ? 'وضع التوفير: اتنقلت لنسخة أقل — ' : 'Data saver: switched to ') + low.name, 3500);
+      }
+    }
+  } catch (e) {}
   try { if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title:item.name || '', artist:item.group || 'IPTV', artwork:(typeof thumbOk === 'function' && thumbOk(item.logo)) ? [{src:item.logo}] : []}); } catch {}
   const tok = ++PL.tok; PL.item = item; PL.live = item.kind === 'live'; PL.dl = 0;
   ZAP = ctx && ctx.list ? {list:ctx.list, idx:ctx.idx} : null;
@@ -1286,9 +1459,19 @@ function nextEngine(why, tok){
 function playFail(why){
   PL.tok++; teardown(); PL.netFail = /HTTP 0|manifestLoadError|levelLoadError|fragLoadError|stalled|network|timeout/i.test((why || '') + ' ' + (PL.lastErr || '')); setSt(null); $('#perr').classList.remove('hide');
   $('#perrT').textContent = why + (PL.lastErr ? ` [${PL.lastErr}]` : '') + '\n' + (() => { const xt = client && client.p && client.p.type === 'xtream'; return settings.lang === 'ar' ? (xt ? 'لو الحساب عليه اتصال واحد (0/1) اقفل أي مشغّل تاني. ' : '') + 'لو الفيلم mkv/HEVC/AC3 جرّب التحميل أو مشغّل خارجي.' : (xt ? 'If the account allows 1 connection, close other players. ' : '') + 'For mkv/HEVC/AC3 try download or an external player.'; })();
-  $('#perrB').innerHTML = `<button class="pri" data-f id="pe1">${T('retry')}</button><button data-f id="pe2">${T('close')}</button><button data-f id="pe3">VLC / MX</button>`;
-  $('#pe1').onclick = () => { $('#perr').classList.add('hide'); playItem(PL.item, {list:ZAP && ZAP.list, idx:ZAP && ZAP.idx, resume:v.currentTime}); };
+  const _mpvOk = !!(window.electronAPI && electronAPI.mpv && electronAPI.mpv.play);
+  $('#perrB').innerHTML = `<button class="pri" data-f id="pe1">${T('retry')}</button><button data-f id="pe2">${T('close')}</button><button data-f id="pe3">${_mpvOk ? 'mpv' : 'VLC / MX'}</button>`;
+  $('#pe1').onclick = () => { PL._mpvOn = false; $('#perr').classList.add('hide'); playItem(PL.item, {list:ZAP && ZAP.list, idx:ZAP && ZAP.idx, resume:v.currentTime}); };
   $('#pe2').onclick = closePlayer; $('#pe3').onclick = () => extPlay();
+  // ويندوز: mpv المدمج بيشغّل كل الجودات (HEVC / AV1 / AC-3 / 4K) — بنفتحه تلقائي بدل ما نقف مكاننا
+  try {
+    if (_mpvOk && settings.extPlayer === 'auto' && !PL._mpvOn && PL.url){
+      PL._mpvOn = true;
+      electronAPI.mpv.play(PL.url, (PL.item && PL.item.name) || '')
+        .then(ok => { if (ok) hud(settings.lang === 'ar' ? '▶ اتفتح في mpv (كل الجودات)' : '▶ opened in mpv', 3200); })
+        .catch(() => {});
+    }
+  } catch {}
   setTimeout(() => $('#pe1').focus(), 50);
 }
 const _extUA = navigator.userAgent || '';
@@ -1311,7 +1494,7 @@ function extPlay(){ return extPlayUrl(PL.url, (PL.item && PL.item.name) || ''); 
 function extPlayUrl(url0, title){
   const ar = settings.lang === 'ar';
   if (window.Android && Android.openExternal){ extReleaseSlot(); return Android.openExternal(url0); }
-  if (window.electronAPI && electronAPI.vlc){ extReleaseSlot(); return electronAPI.vlc(url0).then(ok => ok || toast('VLC غير مثبت')); }
+  if (window.electronAPI && electronAPI.vlc){ extReleaseSlot(); return electronAPI.vlc(url0, title).then(ok => ok || toast('mpv / VLC مش موجودين')); }
   let url = url0;
   if (!/^https?:\/\//i.test(url || '')) return toast(ar ? 'العنصر ده مش ينفع يتفتح في مشغّل خارجي (ملف محلي)' : 'This item cannot be opened externally (local file)', 3500);
   try { url = new URL(url).href; } catch {}
@@ -1638,7 +1821,34 @@ function qModeGrp(){
   return `<label>${ar ? 'وضع الجودة (Wi-Fi / LAN)' : 'Quality mode (Wi-Fi / LAN)'}</label><div class="g">${L.map(([m, n]) => `<button data-f data-set="qMode:${m}" class="${cur === m ? 'on' : ''}">${n}</button>`).join('')}</div><small style="color:var(--mut);display:block;margin-top:.4rem">${ar ? 'توفير: أقل جودة مقبولة • توازن: أفضل صورة بأقل تكلفة • جودة: بدون سقف. بيشتغل مع HLS متعدد الجودات فقط — ملفات mp4/.ts المباشرة جودة واحدة ومش بتتأثر.' : 'Saver: lowest acceptable • Balanced: best picture per byte • Quality: no cap. HLS multi-bitrate only; direct mp4/.ts are single quality.'}</small>`;
 }
 
+function nativeQualMenu(){
+  const ar = settings.lang === 'ar';
+  let tr = [];
+  try { tr = JSON.parse((window.Android && Android.getVideoTracks) ? Android.getVideoTracks() : '[]'); } catch(e) { tr = []; }
+  const cur = (PL.ntH || 0);
+  const row = (h, label) => `<button data-f class="qbtn${cur === h ? ' on' : ''}" data-h="${h}" style="min-width:7rem">${label}</button>`;
+  let html = '<h3 style="margin-top:0">' + (ar ? 'جودة الفيديو' : 'Video quality') + '</h3>';
+  html += '<div class="g" style="flex-wrap:wrap">' + row(0, ar ? 'تلقائي' : 'Auto');
+  tr.forEach(t => {
+    if (!t.h) return;
+    const br = t.br ? ' • ' + Math.round(t.br / 1000) + 'k' : '';
+    html += row(t.h, t.h + 'p' + br);
+  });
+  html += '</div>';
+  html += '<small style="display:block;margin-top:.7rem;color:#94a3b8">' +
+    (tr.length > 1 ? (ar ? 'السيرفر بيبعت ' + tr.length + ' جودة - اختار اللي يناسب نتك.' : tr.length + ' tracks available.')
+                   : (ar ? 'القناة بجودة واحدة ثابتة، مفيش اختيار تاني.' : 'Single fixed quality.')) + '</small>';
+  openModal(html);
+  const m = $('#mbox');
+  if (m) m.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+    const h = +b.getAttribute('data-h');
+    PL.ntH = h;
+    try { if (window.Android && Android.setVideoTrack) Android.setVideoTrack(h); } catch(e) {}
+    closeModal(); toast(ar ? (h ? 'الجودة: ' + h + 'p' : 'جودة تلقائية') : 'Quality set');
+  });
+}
 function qualMenu(){
+  if (PL.engine === 'native-app' && window.Android && Android.getVideoTracks) return nativeQualMenu();
   const lv = levels(); const h = PL.inst;
   pop('q', `<h4>${T('live') && 'Video'}</h4><div class="g">${[['quality', 'Quality'], ['balanced', 'Balanced'], ['saver', 'Saver']].map(([m, n]) => pb('q:m_' + m, n, PL.manual == null && qMode() === m)).join('')}${lv.map((l, i) => pb('q:' + i, (l.height ? l.height + 'p ' : '') + (l.bitrate / 1e6).toFixed(1) + 'M', PL.manual === i)).join('')}</div>
    <div class="msg warn" style="font-size:.8rem">${lv.length ? lv.length + ' levels' + (PL.qInfo ? ' • ' + PL.qInfo : '') : (settings.lang === 'ar' ? 'مستوى واحد ثابت — لا يمكن تقليله من البرنامج' : 'Single fixed level')}</div>${PL.live && ST.view ? sibs() : ''}`, a => {
@@ -1732,36 +1942,54 @@ function subSensitive(u){
     return profiles().some(p => { try { return new URL(/^[a-z]+:\/\//i.test(p.url) ? p.url : 'http://' + p.url).host === h; } catch { return false; } });
   } catch { return true; }
 }
-async function subFetch(u, timeout = 15000, log = true){
-  const tries = [];
-  if (location.protocol === 'https:' && u.startsWith('http://')) tries.push(['https-upgrade', 'https://' + u.slice(7)]);
-  else tries.push(['direct', u]);
-  if (settings.proxy) tries.push(['proxy', viaProxy(u)]);
-  // بدائل بروكسي مجانية بدون مفتاح — كل واحدة بتاخد الرابط مشفراً كاملاً بـ encodeURIComponent،
-  // والتبديل بينها تلقائي: اللي يرجّع HTTP 200 الأول بيكسب، والباقي مش بيتجرّب.
-  if (/^https?:\/\//i.test(u) && settings.pubProxy && !subSensitive(u)){
-    const enc = encodeURIComponent(u);
-    tries.push(['allorigins', 'https://api.allorigins.win/raw?url=' + enc]);
-    tries.push(['corsproxy', 'https://corsproxy.io/?url=' + enc]);
-    tries.push(['corslol', 'https://api.cors.lol/?url=' + enc]);
-    tries.push(['codetabs', 'https://api.codetabs.com/v1/proxy?quest=' + enc]);
-  }
-  let lastErr = null;
-  for (const [kind, tu] of tries){
-    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), timeout);
+function _raceFetch(url, ms){
+  const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, {signal: ctrl.signal})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r; })
+    .finally(() => clearTimeout(tm));
+}
+/* أول واحد ينجح من قائمة — كله في نفس الوقت بدل ما نستنى كل واحد لوحده */
+function _firstOk(list, ms){
+  return new Promise(resolve => {
+    let settled = false, failed = 0;
+    const done = v => { if (!settled){ settled = true; clearTimeout(timer); resolve(v); } };
+    const timer = setTimeout(() => done(null), ms);
+    if (!list.length) return done(null);
+    list.forEach(([kind, url]) => {
+      _raceFetch(url, ms)
+        .then(r => done({kind, res:r}))
+        .catch(() => { failed++; if (failed === list.length) done(null); });
+    });
+  });
+}
+async function subFetch(u, timeout = 12000, log = true){
+  const quick = [];
+  if (location.protocol === 'https:' && u.startsWith('http://')) quick.push(['https-upgrade', 'https://' + u.slice(7)]);
+  else quick.push(['direct', u]);
+  if (settings.proxy) quick.push(['proxy', viaProxy(u)]);
+  // 1) محاولات مباشرة — سريعة، وبالتتابع
+  for (const [kind, tu] of quick){
     try {
-      const r = await fetch(tu, {signal: ctrl.signal});
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const r = await _raceFetch(tu, Math.min(timeout, 8000));
       if (log) console.info('[fetch] OK via ' + kind + ' — ' + maskSecrets(u));
       return r;
     } catch (e) {
-      const why = e.name === 'AbortError' ? 'timeout ' + (timeout / 1000) + 's' : (e.message || 'network error');
-      if (log) console.warn('[fetch] ' + kind + ' failed (' + maskSecrets(why) + ') — ' + maskSecrets(u));
-      lastErr = e;
-    } finally { clearTimeout(tm); }
+      if (log) console.warn('[fetch] ' + kind + ' failed (' + (e.name === 'AbortError' ? 'timeout' : maskSecrets(e.message)) + ') — ' + maskSecrets(u));
+    }
   }
-  const err = new Error('تعذر جلب البيانات بعد تجربة ' + tries.map(x => x[0]).join(' + ') + ' — السبب الأخير: ' + (lastErr && lastErr.name === 'AbortError' ? 'انتهت المهلة' : 'CORS/شبكة'));
-  err.cause = lastErr; throw err;
+  // 2) بروكسيات عامة — كلها في نفس الوقت، أسرع واحد بيكسب (كانوا بالتتابع 15ث × 4 = دقيقة تعليق)
+  if (/^https?:\/\//i.test(u) && settings.pubProxy && !subSensitive(u)){
+    const enc = encodeURIComponent(u);
+    const hit = await _firstOk([
+      ['allorigins', 'https://api.allorigins.win/raw?url=' + enc],
+      ['corsproxy',  'https://corsproxy.io/?url=' + enc],
+      ['corslol',    'https://api.cors.lol/?url=' + enc],
+      ['codetabs',   'https://api.codetabs.com/v1/proxy?quest=' + enc]
+    ], timeout);
+    if (hit){ if (log) console.info('[fetch] OK via ' + hit.kind + ' — ' + maskSecrets(u)); return hit.res; }
+  }
+  const err = new Error('تعذر جلب البيانات (CORS/شبكة) — ' + maskSecrets(u));
+  throw err;
 }
 /* SRT → WebVTT + ربطه بعنصر <video> كـ <track> */
 const fmtVtt = s => { s = Math.max(0, s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60, ms = Math.round((ss - Math.floor(ss)) * 1000); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(Math.floor(ss)).padStart(2, '0') + '.' + String(ms).padStart(3, '0'); };
@@ -1826,14 +2054,143 @@ async function guessMeta(title){
     const j = await (await subFetch('https://v3.sg.media-imdb.com/suggestion/x/' + encodeURIComponent(pm.title) + '.json')).json(); const h = (j.d || []).find(x => /^tt/.test(x.id)); return h ? {imdb:h.id, season:pm.season, episode:pm.episode} : null; } catch (e){ console.warn('[SUB] meta lookup failed:', e.message); return null; }
 }
 /* مصدر ميتا تاني من غير مفتاح (TVmaze — مسلسلات/برامج) لو اقتراح IMDb ملقاش */
-async function guessMetaAll(title){
-  const g = await guessMeta(title); if (g) return g;
+/* ─── تنظيف اسم القناة: بيطلع أسماء مرشحة للبحث ───
+   مثال: "FR - Just « Play Dead - 2026 «MULTI" → ["Play Dead", "Just", "Just Play Dead"] */
+const CHAN_TAG = /^(fr|ar|en|de|tr|es|it|ru|pt|nl|pl|hi|ur|fa|multi|dual|sub|subs|dub|dubbed|subbed|hd|fhd|uhd|sd|4k|8k|1080p?|720p?|480p?|360p?|2160p?|hevc|h264|h265|x264|x265|avc|web|webdl|web-dl|webrip|web-rip|bluray|blu-ray|brrip|br-rip|hdrip|hd-rip|hdtv|dvd|dvdscr|hdcam|cam|vip|live|tv|channel|movie|movies|cinema|series|show|epg|backup|test|new|hdr|remux|proper|repack|imax|dolby|atmos|aac|ac3|dts|ts|mpeg)$/i;
+/* أسماء باقات وشبكات — مش أسماء أفلام، بتلخبط البحث */
+const CHAN_BRAND = /^(netflix|bein|beinsports|osn|mbc|shahid|starz|hbo|max|amazon|prime|disney|apple|paramount|rotana|dubai|ad|adsp|sky|canal|fox|amc|tnt|syfy|universal|sony|warner|mgm|lionsgate|showtime|hulu|peacock|crunchyroll|anime|tcm|cinemax|epix|fandor|shudder|britbox|acorn|zee|colors|star|jio|hotstar|sunnxt|viu|weyyak|istd|stc|jawwy|mobily|قناة|قناه|افلام|أفلام|سينما|باقة|باقه|مباشر|مشاهدة|مسلسلات|افلامي)$/i;
+/* V29.71 — تنظيف عنوان البرنامج الجاي من الـEPG قبل ما ندور بيه على ترجمة.
+   الـEPG بيرجّع أشكال زي: "Live: Inception (2010)" / "RE: Breaking Bad" / "Match of the Day • HD" */
+function epgCleanTitle(t){
+  let x = String(t || '').trim();
+  if (!x) return '';
+  x = x.replace(/\[([^\]]*)\]/g, ' ');
+  x = x.replace(/\((?!\s*(?:19|20)\d{2}\s*\))[^)]*\)/g, ' ');
+  x = x.replace(/^\s*(?:live|new|premiere|rerun|replay|repeat|encore|re|مباشر|جديد|إعادة|يعرض الآن)\s*[:\-–—]\s*/i, '');
+  x = x.replace(/\s*[•·|]\s*.*$/, '');
+  x = x.replace(/\s+[-–—]\s+(?:hd|fhd|uhd|4k|sd)\s*$/i, '');
+  x = x.replace(/\s{2,}/g, ' ').trim();
+  return x;
+}
+function tmdbKey(){ try { return (localStorage.getItem('ult_tmdb_api_key_v1') || '').trim(); } catch { return ''; } }
+/* TMDB: بيحوّل اسم البرنامج لـ tmdb id (+ سنة) — أدق من IMDb في الأعمال العربية والأسماء المترجمة،
+   ومصادر الترجمة (wyzie) بتقبل tmdb_id مباشرة. بيشتغل بس لو المستخدم حاطط مفتاح مجاني في الإعدادات. */
+async function tmdbResolve(title, year){
+  const key = tmdbKey(); if (!key || !title) return null;
   try {
-    const pm = parseMeta(title); if (pm.title.length < 2) return null;
-    const j = await (await subFetch('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(pm.title))).json();
-    const h = (j || []).find(x => x.show && x.show.externals && x.show.externals.imdb);
-    return h ? {imdb:h.show.externals.imdb, season:pm.season, episode:pm.episode} : null;
-  } catch (e){ console.warn('[SUB] tvmaze lookup failed:', e.message); return null; }
+    const j = await (await subFetch('https://api.themoviedb.org/3/search/multi?api_key=' + encodeURIComponent(key) + '&language=ar-SA&query=' + encodeURIComponent(title), 9000, false)).json();
+    const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const tn = norm(title);
+    let best = null, bs = -99;
+    for (const r of ((j && j.results) || [])){
+      if (!r || (r.media_type !== 'movie' && r.media_type !== 'tv')) continue;
+      const names = [r.title, r.name, r.original_title, r.original_name].filter(Boolean).map(norm);
+      if (!names.length) continue;
+      let sc = 0;
+      if (names.some(n => n === tn)) sc += 6;
+      else if (names.some(n => n.startsWith(tn) || tn.startsWith(n))) sc += 3;
+      else if (names.some(n => n.includes(tn) || tn.includes(n))) sc += 1;
+      else sc -= 3;
+      const y = +String(r.release_date || r.first_air_date || '').slice(0, 4) || 0;
+      if (year && y) sc += (y === year) ? 10 : (Math.abs(y - year) === 1 ? 3 : -3);
+      sc += Math.min(2, (r.popularity || 0) / 100);
+      if (sc > bs){ bs = sc; best = r; }
+    }
+    if (!best || bs < 5) return null;
+    const y = +String(best.release_date || best.first_air_date || '').slice(0, 4) || year || null;
+    console.info('[SUB] TMDB «' + title + '» → ' + best.id + (y ? ' (' + y + ')' : '') + ' score ' + bs.toFixed(1));
+    return { tmdb: String(best.id), title: best.title || best.name, year: y };
+  } catch (e) { console.warn('[SUB] TMDB failed: ' + e.message); return null; }
+}
+
+function chanCandidates(raw){
+  const s0 = String(raw || '').trim(); if (!s0) return [];
+  // الفواصل اللي بتستخدمها السيرفرات: « » - | • · / \ _ ~ : ; ، – —
+  const parts = s0.replace(/[«»“”‘’]/g, ' § ')
+    .split(/\s*[|•·/\\_~:;،–—]+\s*|\s+-\s+|\s*§\s*/)
+    .map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const isYear = w => /^(19|20)\d{2}$/.test(w);
+  const keep = [];
+  parts.forEach((p, i) => {
+    const words = p.split(' ')
+      .filter(w => w && !CHAN_TAG.test(w) && !CHAN_BRAND.test(w) && !isYear(w))
+      .filter(w => !/^S\d{1,2}\s*E\d{1,2}$/i.test(w) && !/^\d{1,2}x\d{2}$/i.test(w));
+    const clean = words.join(' ').replace(/^[\s.\-]+|[\s.\-]+$/g, '').trim();
+    if (!clean || clean.length < 2 || !/[A-Za-z\u0600-\u06FF]/.test(clean)) return;
+    // لو المقطع اللي بعده سنة → ده أغلب الظن اسم العمل، نديها أولوية
+    const nextIsYear = parts[i + 1] && isYear(parts[i + 1].trim());
+    const hasYear = /\b(19|20)\d{2}\b/.test(p);
+    keep.push({t:clean, boost: (nextIsYear ? 100 : 0) + (hasYear ? 50 : 0), w: clean.split(' ').length});
+  });
+  if (!keep.length){
+    const f = s0.replace(/[^A-Za-z0-9\u0600-\u06FF ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (f.length >= 2) keep.push({t:f, boost:0, w:f.split(' ').length});
+  }
+  const out = [];
+  const add = t => { t = String(t).replace(/\s+/g, ' ').trim();
+    if (t.length >= 2 && !out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t); };
+  keep.slice().sort((a, b) => (b.boost - a.boost) || (b.w - a.w)).forEach(x => add(x.t));
+  const words = keep.map(x => x.t);
+  if (words.length > 1) add(words.join(' '));
+  for (let i = 0; i < words.length - 1; i++) add(words[i] + ' ' + words[i + 1]);
+  return out.slice(0, 6);
+}
+/* بيدور على العمل في IMDb بأكتر من صيغة اسم — كل الصيغ في نفس الوقت، وبعدين يختار أقرب نتيجة
+   (تطابق الاسم + تطابق سنة الإنتاج هما اللي بيحسموا) */
+async function guessMetaAll(title){
+  const cands = chanCandidates(title);
+  if (!cands.length) return null;
+  const ym = String(title || '').match(/\b(19|20)\d{2}\b/);
+  const year = ym ? +ym[0] : null;
+  const pm = parseMeta(title);
+  const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (cands.length) console.info('[SUB] candidates: ' + cands.join(' | ') + (year ? (' • year ' + year) : ''));
+  const qs = cands.slice(0, 4);
+  const lists = await Promise.all(qs.map(c =>
+    subFetch('https://v3.sg.media-imdb.com/suggestion/x/' + encodeURIComponent(c) + '.json', 9000, false)
+      .then(r => r.json())
+      .then(j => (((j && j.d) || []).filter(x => /^tt\d+/.test(x.id || ''))).slice(0, 8).map(h => ({c, h})))
+      .catch(e => { console.warn('[SUB] imdb «' + c + '» failed: ' + e.message); return []; })
+  ));
+  const all = [].concat.apply([], lists);
+  let best = null, bestScore = -99;
+  for (const pair of all){
+    const c = pair.c, h = pair.h;
+    const hn = norm(h.l), cn = norm(c);
+    if (!hn || !cn) continue;
+    let sc = 0;
+    if (hn === cn) sc += 6;
+    else if (hn.startsWith(cn) || cn.startsWith(hn)) sc += 3;
+    else if (hn.includes(cn) || cn.includes(hn)) sc += 1;
+    else sc -= 3;
+    const cw = cn.split(' ').filter(Boolean), hw = hn.split(' ').filter(Boolean);
+    if (cw.length){ sc += (cw.filter(w => hw.includes(w)).length / cw.length) * 3; }
+    if (year && h.y) sc += (h.y === year) ? 10 : (Math.abs(h.y - year) === 1 ? 3 : -3);
+    else if (year && !h.y) sc -= 1;
+    if (/movie|feature|tvSeries|tvMiniSeries|tvMovie/i.test(String(h.qid || h.q || ''))) sc += 1;
+    if (sc > bestScore){ bestScore = sc; best = {c, h}; }
+  }
+  if (best && bestScore >= 5){
+    console.info('[SUB] pick «' + best.h.l + '» ' + (best.h.y || '') + ' → ' + best.h.id + ' (score ' + bestScore.toFixed(1) + ', من «' + best.c + '»)');
+    return {imdb: best.h.id, title: best.h.l, year: best.h.y || year, season: pm.season, episode: pm.episode};
+  }
+  console.warn('[SUB] IMDb: مفيش تطابق مقنع (' + (best ? bestScore.toFixed(1) : 'لا شيء') + ') — بجرّب TMDB');
+  for (const c of cands.slice(0, 2)){
+    const t = await tmdbResolve(c, year);
+    if (t) return {tmdb: t.tmdb, title: t.title, year: t.year, season: pm.season, episode: pm.episode};
+  }
+  console.warn('[SUB] TMDB: مفيش تطابق — بجرّب TVmaze');
+  for (const c of cands.slice(0, 3)){
+    try {
+      const j = await (await subFetch('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(c), 9000, false)).json();
+      const h = (j || []).find(x => x && x.show && x.show.externals && x.show.externals.imdb);
+      if (h){
+        console.info('[SUB] tvmaze «' + c + '» → ' + h.show.externals.imdb);
+        return {imdb: h.show.externals.imdb, title: h.show.name, year: +String(h.show.premiered || '').slice(0, 4) || year, season: pm.season, episode: pm.episode};
+      }
+    } catch (e){ console.warn('[SUB] tvmaze «' + c + '» failed: ' + e.message); }
+  }
+  return null;
 }
 /* المصدر التاني لملفات الترجمة: OpenSubtitles الرسمي (XML-RPC — دخول مجهول من غير مفتاح) */
 async function fetchSubsOS(meta, lang){
@@ -1922,9 +2279,15 @@ async function autoSubs(live, manual){
   let searched = PL.item ? PL.item.name : ''; SUB.lastSearchTitle = searched;
   const noSubs = () => { if (EMB.pending){ SUB.status = 'fetching'; return; } SUB.status = 'none'; if (SUB.wantAI || manual) hud(settings.lang === 'ar' ? 'لا توجد ترجمة لـ "' + searched + '" على المواقع — جرّب AI audio' : 'No subtitles found for "' + searched + '" — try AI audio', 5000); };
   if (live){
-    let wt = epgWorkTitle() || (PL.item && PL.item.name);
-    if (!epgWorkTitle() && my === subTok){ hud(settings.lang === 'ar' ? 'بقرأ اسم الفيلم من الشاشة…' : 'Reading the movie title from the screen…', 4000); const oc = await ocrEnsure(true); if (my !== subTok) return; if (oc){ wt = oc; SUB.meta = parseMeta(wt); } }
+    // ترتيب المحاولات: عنوان البرنامج من الـEPG (أنضف بكتير من اسم القناة) → اسم القناة → قراءة الشاشة
+    const _tryTitles = [];
+    const _addT = t => { t = epgCleanTitle(t); if (t && t.length >= 2 && !_tryTitles.some(x => x.toLowerCase() === t.toLowerCase())) _tryTitles.push(t); };
+    _addT(epgWorkTitle());
+    _addT(PL.item && PL.item.name);
+    let wt = _tryTitles[0] || '';
+    if (!wt && my === subTok){ hud(settings.lang === 'ar' ? 'بقرأ اسم الفيلم من الشاشة…' : 'Reading the movie title from the screen…', 4000); const oc = await ocrEnsure(true); if (my !== subTok) return; if (oc){ wt = oc; _addT(oc); SUB.meta = parseMeta(wt); } }
     searched = wt; SUB.lastSearchTitle = wt;
+    if (_tryTitles.length) console.info('[SUB] live titles: ' + _tryTitles.join(' | '));
     // رياضة مباشرة: IMDb/TVMaze مبيعرفوش "Real Madrid vs Barcelona" كعمل، والبحث بيضيع وقت وtimeout على الفاضي.
     // التخطي هنا للقناة الحية بس — قنوات الأفلام (Movies/Cinema) مستثناة، ومسار VOD مش بيتأثر.
     const _chNm = (PL.item && PL.item.name) || '';
@@ -1936,7 +2299,18 @@ async function autoSubs(live, manual){
       if (my === subTok) noSubs();
       return;
     }
-    try { const g = await guessMetaAll(wt); if (g && my === subTok){ const _fast = await Promise.all(['ar', 'en'].map(l => fetchSubsAll(g, l).then(c => c ? {l, c} : null).catch(() => null))); const _hit = _fast.find(x => x && x.l === 'ar') || _fast.find(Boolean); if (my !== subTok) return; if (_hit){ showSubCues(_hit.c, _hit.l !== 'ar'); const _sy = epgAutoSyncSub(true); hud((_hit.l === 'ar' ? 'AR ✓' : _hit.l.toUpperCase() + ' → AR ✓') + (_sy ? ' • ⏱ EPG' : ''), 3200); return; } } } catch {}
+    for (const _t of _tryTitles){
+      let g = null;
+      try { g = await guessMetaAll(_t); } catch (e) { console.warn('[SUB] lookup «' + _t + '» failed: ' + e.message); }
+      if (my !== subTok) return;
+      if (!g) continue;
+      searched = _t; SUB.lastSearchTitle = _t;
+      const _fast = await Promise.all(['ar', 'en'].map(l => fetchSubsAll(g, l).then(c => c ? {l, c} : null).catch(() => null)));
+      const _hit = _fast.find(x => x && x.l === 'ar') || _fast.find(Boolean);
+      if (my !== subTok) return;
+      if (_hit){ showSubCues(_hit.c, _hit.l !== 'ar'); const _sy = epgAutoSyncSub(true); hud((_hit.l === 'ar' ? 'AR ✓' : _hit.l.toUpperCase() + ' → AR ✓') + (_sy ? ' • ⏱ EPG' : ''), 3200); return; }
+      console.info('[SUB] «' + _t + '» resolved to a title but no subtitle file matched — trying next candidate');
+    }
     if (my === subTok) noSubs();
     return;
   }
@@ -2118,7 +2492,23 @@ async function aiStart(){
   SUB.wantAI = true;
   if (!settings.aiKey){ console.info('[AI] no AI key — starting free speech recognition (no key needed)'); if (srStart()) return hud(settings.lang === 'ar' ? 'ترجمة صوتية عبر الميكروفون ✓ (لالتقاط الصوت الداخلي: فعّل مفتاح AI على الكمبيوتر أو APK)' : 'Free mic captions ✓', 5000); return toast(settings.lang === 'ar' ? 'المتصفح ده مش بيدعم الترجمة الصوتية المجانية — جرّب Chrome/Edge للكمبيوتر' : 'This browser cannot do free speech recognition — try desktop Chrome/Edge', 5000); }
   aiStop(); aiFailN = 0; SUB.status = 'ai'; S.cues = []; S.ar = false; clearSubTrack();
-  if (window.Android && Android.startAudioCapture){ AI = {stop:false, native:true}; if (Android.isCapturing()) Android.setCaptureActive(true); else Android.startAudioCapture(); return hud('AI ✓', 2500); }
+  if (window.Android && Android.startAudioCapture){
+    AI = {stop:false, native:true};
+    if (Android.isCapturing()) Android.setCaptureActive(true);
+    else Android.startAudioCapture();
+    hud('AI ✓', 2500);
+    // لو المستخدم رفض تصريح التقاط الشاشة مفيش صوت بيوصل — نقولها بدل ما يفضل يستنى
+    setTimeout(() => {
+      try {
+        if (!AI || AI.stop) return;
+        if (Android.isCapturing()) return;
+        AI = null; SUB.status = 'none';
+        toast(settings.lang === 'ar' ? 'التقاط الصوت محتاج موافقة "بدء التسجيل الآن" — اضغط AI audio تاني ووافق' : 'Audio capture needs the "Start recording" approval — tap AI audio again and allow', 6000);
+        subMenuRefresh();
+      } catch (e) {}
+    }, 4000);
+    return;
+  }
   if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)){ console.warn('[AI] getDisplayMedia not available — needs desktop Chrome/Edge or the Android app'); return toast(settings.lang === 'ar' ? 'التقاط الصوت متاح على Chrome/Edge للكمبيوتر أو تطبيق الأندرويد فقط' : 'Audio capture needs desktop Chrome/Edge or the Android app', 5000); }
   let st; try { st = await navigator.mediaDevices.getDisplayMedia({video:true, audio:true, preferCurrentTab:true}); } catch { return; }
   if (!st.getAudioTracks().length){ st.getTracks().forEach(t => t.stop()); console.warn('[AI] shared tab has no audio track'); return toast(settings.lang === 'ar' ? 'التبويب اللي اخترته مفيهوش صوت — اختر التبويب ده وفعّل "Share tab audio"' : 'The shared tab has no audio — pick this tab and enable "Share tab audio"', 5000); }
@@ -3410,7 +3800,7 @@ const THUMB = (() => {
   let io = null;
   if (on){
     io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting){ io.unobserve(e.target); q.push(e.target); } pump(); }, {rootMargin:'250px'});
-    const scan = n => { if (n.nodeType !== 1) return; if (n.matches && n.matches('img[data-tsrc]')) io.observe(n); if (n.querySelectorAll) n.querySelectorAll('img[data-tsrc]').forEach(i => io.observe(i)); };
+    const scan = n => { if (settings.dataSaver && settings.dsMax) return; if (n.nodeType !== 1) return; if (n.matches && n.matches('img[data-tsrc]')) io.observe(n); if (n.querySelectorAll) n.querySelectorAll('img[data-tsrc]').forEach(i => io.observe(i)); };
     if (document.body) new MutationObserver(ms => { for (const m of ms){ const tg = m.target; if (tg && tg.id && (tg.id === 'dbgLog' || tg.id === 'toast')) continue; m.addedNodes.forEach(scan); } }).observe(document.body, {childList:true, subtree:true});
     setTimeout(async () => { try { const now = Date.now(), c = await cache(); for (const k of Object.keys(ix)) if (now - ix[k][1] > MAXAGE){ delete ix[k]; await c.delete(kurl(k)); dirty = true; } } catch {} }, 6000);
   }
@@ -3999,7 +4389,7 @@ async function showSettings(){
   const sw = (k, label) => `<div class="sw"><span>${label}</span><button data-f data-sw="${k}" class="${settings[k] ? 'on pri' : ''}">${settings[k] ? 'ON' : 'OFF'}</button></div>`;
   const grp = (k, vals, labels) => `<div class="g">${vals.map((x, i) => `<button data-f data-set="${k}:${x}" class="${settings[k] === x ? 'on' : ''}">${labels[i]}</button>`).join('')}</div>`;
   $('#sc-settings').innerHTML = `<div class="card"><label style="margin-top:0">${T('theme')}</label>${grp('theme', ['classic', 'amoled', 'nordic'], ['Classic Cinema', 'AMOLED Black', 'Nordic Slate'])}<label>${T('lang')}</label>${grp('lang', ['ar', 'en', 'fr'], ['العربية', 'English', 'Français'])}</div>
-  <div class="card">${sw('dataSaver', 'Data Saver')}${sw('autoFallback', 'Auto-fallback')}${sw('startLow', 'Start low → up')}${sw('autoSub', 'Auto subtitles')}${sw('showDbg', settings.lang === 'ar' ? 'زر السجل 📋 (إظهار/إخفاء)' : 'Log button 📋 (show/hide)')}${sw('pubProxy', settings.lang === 'ar' ? 'بروكسيات عامة للترجمة (بتشوف الرابط — مش بتُستخدم لروابط السيرفر)' : 'Public proxies for subtitles (they see the URL — never used for server URLs)')}${sw('autoLast', 'Auto-open last server')}${sw('newest', T('newest'))}${qModeGrp()}<label>Engine</label>${grp('forceEngine', ['', 'hls', 'shaka', 'mpegts', 'native'], ['Auto', 'hls.js', 'Shaka', 'mpegts.js', 'native'])}</div>
+  <div class="card">${sw('adblock', 'منع إعلانات المواقع')}${sw('dataSaver', 'Data Saver')}${sw('dsMax', 'توفير أقصى (480p)')}${sw('autoLowSib', 'اختيار أقل جودة تلقائي في وضع التوفير')}${sw('autoFallback', 'Auto-fallback')}${sw('startLow', 'Start low → up')}${sw('autoSub', 'Auto subtitles')}${sw('showDbg', settings.lang === 'ar' ? 'زر السجل 📋 (إظهار/إخفاء)' : 'Log button 📋 (show/hide)')}${sw('pubProxy', settings.lang === 'ar' ? 'بروكسيات عامة للترجمة (بتشوف الرابط — مش بتُستخدم لروابط السيرفر)' : 'Public proxies for subtitles (they see the URL — never used for server URLs)')}${sw('autoLast', 'Auto-open last server')}${sw('newest', T('newest'))}${qModeGrp()}<label>Engine</label>${grp('forceEngine', ['', 'hls', 'shaka', 'mpegts', 'native'], ['Auto', 'hls.js', 'Shaka', 'mpegts.js', 'native'])}</div>
   ${usageCard()}
   ${cacheCard()}
   ${netCard()}
@@ -5120,6 +5510,7 @@ applyLang(); applyPic();
     }
     hubDLRender();
   };
+  window.__openPlatforms = function(){ try { hubRoot(); setTimeout(function(){ try{ hubList('platforms'); }catch(e){ console.warn('platforms', e); } }, 60); } catch(e){ console.warn('platforms', e); } };
   window.hubDLPause = function(id){ var items = metaLoad(); var it = items.find(function(x){ return x.id === id; }); if(!it) return; it.status = 'paused'; hubDLUpdateMeta(it); var c = window.__hubDLAbort && window.__hubDLAbort[id]; if(c) try{ c.abort(); }catch(e){} hubDLRender(); };
   window.hubDLResume = function(id){ var items = metaLoad(); var it = items.find(function(x){ return x.id === id; }); if(!it || it.status === 'done') return; hubDLRun(it); };
   window.hubDLDelete = async function(id){ var items = metaLoad(); var it = items.find(function(x){ return x.id === id; }); if(it && it.dest !== 'external'){ var d = await db(); await new Promise(function(res){ var tx = d.transaction(STORE, 'readwrite'); for(var i=0;i<it.chunks;i++) tx.objectStore(STORE).delete(id + ':' + i); tx.oncomplete = res; }); } await kvDel(HST, id); metaSave(items.filter(function(x){ return x.id !== id; })); hubDLRender(); };
@@ -5347,40 +5738,53 @@ applyLang(); applyPic();
     show('list', name || 'متصفح داخلي');
     var lst = document.getElementById('lst'); if(!lst) return;
     lst.innerHTML =
-      '<div id="hubBToolbar" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem">'
-      + '<button class="pri" data-f id="hubBBack">◀ رجوع</button>'
-      + '<button data-f id="hubBFwd">تقدم ▶</button>'
-      + '<button data-f id="hubBReload">↻ تحديث</button>'
-      + '<button data-f id="hubBHome">🏠 الفولدرات</button>'
-      + '<button class="pri" data-f id="hubBSaveSite" title="احفظ الموقع اللي انت فاتحه ده في قايمة المواقع — من غير نسخ ولا لصق">💾 حفظ الموقع ده</button>'
-      + '<button class="pri" data-f id="hubBPasteSave" title="لو نسخت رابط من نتايج البحث، دوس هنا — هيتلصق ويتحفظ من غير ما تكتب حاجة">📋 الصق الرابط واحفظ</button>'
-      + '<button data-f id="hubBCompat" title="لو أزرار الموقع مش بتستجيب">🛡️ حماية: قوية</button>'
-      + '<button class="pri" data-f id="hubBVidDl" title="تحميل الفيديو اللي في الصفحة — اختيار الجودة من 360 لأعلى جودة، مع استكمال وعدّاد">⬇ تحميل هذا الفيديو</button>'
-      + '<button data-f id="hubBTabs" title="تبويبات">🗂️ تبويبات</button>' + '<button data-f id="hubBToolsBtn" title="أدوات المتصفح والتنزيلات والمنصات">🧰 أدوات</button>' + '<button data-f id="hubBRotate" title="اقلب الصورة أفقي / عمودي">🔄 اقلب الصورة</button>' + '<button class="pri" data-f id="hubBBrowse" title="فعّل وضع التحميل الأول — بيطفي حظر النوافذ عشان زرار التحميل بتاع الموقع يفتح صفحة السيرفر، وبيرجع كل أزرار الموقع قابلة للدوس">⬇️ وضع التحميل — فعّل قبل ما تحمّل</button>' + '<button class="pri" data-f id="hubDLPasteBtn" title="انسخ رابط التحميل من الموقع (دوس مطولًا على زرار التحميل ← نسخ الرابط) ودوس هنا — هيبدأ التحميل على طول">📋 الصق رابط وحمّل</button><button data-f id="hubDLMgrBtn" title="افتح مدير التحميل — تابع التقدم، استكمال، تشغيل بدون نت">⬇️ مدير التحميل</button><button data-f id="hubBPiP" title="نافذة عائمة — لو الموقع بيسمح">🖼️ نافذة عائمة</button>' + '<button data-f id="hubBVol" title="الصوت من مشغل الموقع نفسه">🔊 الصوت</button>' + '<button data-f id="hubBWatch" title="فيديو بملء الشاشة من غير أي أزرار">📺 مشاهدة بملء الشاشة</button>' + '<button data-f id="hubBVideoFill" title="يكبّر الفيديو نفسه لحد ما يملا الشاشة">🎬 ملء الفيديو</button>'
-      + '<button data-f id="hubBZoomIn">＋ تكبير الصورة</button>'
-      + '<button data-f id="hubBZoomOut">－ تصغير</button>'
-      + '<button data-f id="hubBFull">⛶ تكبير</button>'
-      + '<button data-f id="hubBExpand">↔ ملء الشاشة</button>'
+      '<div id="hubBToolbar" class="hubBar">'
+      + '<button data-f id="hubBBack" class="hubIc" title="رجوع">◀</button>'
+      + '<button data-f id="hubBFwd" class="hubIc" title="تقدم">▶</button>'
+      + '<button data-f id="hubBReload" class="hubIc" title="تحديث الصفحة">↻</button>'
+      + '<input id="hubBAddr" class="ltr" value="'+esc(url)+'" placeholder="رابط أو بحث…">'
+      + '<button class="pri hubGo" data-f id="hubBGo">فتح</button>'
+      + '<button data-f id="hubBMoreBtn" class="hubIc hubMoreBtn" title="كل الأدوات" aria-expanded="false">⋮</button>'
       + '</div>'
-      + '<div id="hubTabsBar" style="display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin:.4rem 0"></div>'
-      + '<div class="hubToolRow" style="flex-wrap:wrap;align-items:center">'
-      + '<span id="hubZoomLabel" style="font-weight:800;min-width:52px;text-align:center">100%</span>'
-      + '<button class="pri" data-f id="hubPopupBtn" title="حظر النوافذ المنبثقة: أي دوسة تحاول تفتح تبويب أو نافذة إعلان هتتقفل فورًا">🚫 حظر النوافذ: تشغيل</button><button data-f id="hubAdBlockBtn" title="منع الإعلانات — في الويب بيمنع روابط الإعلانات المعروفة قبل الفتح، والمنع الكامل في تطبيق Android/Windows الأصلي">🛡️ منع الإعلانات: تشغيل</button>'
-      + '<button data-f id="hubFDMBtn" title="انسخ رابط الصفحة ومرره لـ Free Download Manager">⬇️ إرسال الرابط لـ FDM</button>'
-      + '<button data-f id="hubFolderBtn" title="اختر مجلد الحفظ — Windows Chrome/Edge فقط">📁 مجلد الحفظ</button>'
-      + '<small style="color:#94a3b8">دبل كليك على الشريط أو على حافة الشاشة = ملء الشاشة / رجوع • Esc خروج</small>'
+      + '<div id="hubBMoreBk" hidden></div>'
+      + '<div id="hubBMore" hidden>'
+      + '<div class="hubMoreHd"><span>كل الأدوات</span><button data-f id="hubBMoreX" class="hubMoreX" title="اقفل">✕</button></div>'
+      + '<button data-f id="hubBHome" title="ارجع لقايمة المواقع">🏠 الفولدرات</button>'
+      + '<button class="pri" data-f id="hubBVidDl" title="تحميل الفيديو اللي في الصفحة — اختيار الجودة">⬇ تحميل الفيديو</button>'
+      + '<button class="pri" data-f id="hubBBrowse" title="فعّله قبل التحميل — بيطفي حظر النوافذ عشان أزرار الموقع تشتغل">⬇️ وضع التحميل</button>'
+      + '<button class="pri" data-f id="hubDLPasteBtn" title="انسخ رابط التحميل من الموقع ودوس هنا">📋 الصق وحمّل</button>'
+      + '<button data-f id="hubDLMgrBtn" title="تابع التقدم والاستكمال والتشغيل بدون نت">⬇️ مدير التحميل</button>'
+      + '<button data-f id="hubBToolsBtn" title="أدوات المتصفح والمنصات">🧰 أدوات</button>'
+      + '<button data-f id="hubBTabs" title="التبويبات">🗂️ تبويبات</button>'
+      + '<button class="pri" data-f id="hubBSaveSite" title="احفظ الموقع اللي انت فاتحه">💾 حفظ الموقع</button>'
+      + '<button class="pri" data-f id="hubBPasteSave" title="الصق رابط من الحافظة واحفظه">📋 الصق واحفظ</button>'
+      + '<button data-f id="hubBCompat" title="لو أزرار الموقع مش بتستجيب">🛡️ حماية</button>'
+      + '<button class="pri" data-f id="hubPopupBtn" title="حظر النوافذ المنبثقة">🚫 النوافذ: تشغيل</button>'
+      + '<button data-f id="hubAdBlockBtn" title="منع الإعلانات">🛡️ الإعلانات: تشغيل</button>'
+      + '<button data-f id="hubBSearch" title="ابحث عن الكلام اللي في الخانة">🔍 بحث</button>'
+      + '<button data-f id="hubFDMBtn" title="مرّر الرابط لـ Free Download Manager">⬇️ إرسال لـ FDM</button>'
+      + '<button data-f id="hubFolderBtn" title="مجلد الحفظ — Windows فقط">📁 مجلد الحفظ</button>'
+      + '<button data-f id="hubBExpand" title="ملء الشاشة">↔ ملء الشاشة</button>'
+      + '<button data-f id="hubBFull" title="تكبير">⛶ تكبير</button>'
+      + '<button data-f id="hubBZoomOut" title="تصغير">－ تصغير</button>'
+      + '<span id="hubZoomLabel">100%</span>'
+      + '<button data-f id="hubBZoomIn" title="تكبير الصورة">＋ تكبير</button>'
+      + '<button data-f id="hubBRotate" title="اقلب الصورة">🔄 اقلب الصورة</button>'
+      + '<button data-f id="hubBPiP" title="نافذة عائمة">🖼️ نافذة عائمة</button>'
+      + '<button data-f id="hubBVol" title="الصوت">🔊 الصوت</button>'
+      + '<button data-f id="hubBWatch" title="مشاهدة بملء الشاشة">📺 مشاهدة بملء الشاشة</button>'
+      + '<button data-f id="hubBVideoFill" title="ملء الفيديو">🎬 ملء الفيديو</button>'
       + '</div>'
-      + '<div id="hubBAddrBar" style="display:flex;gap:.5rem;margin-bottom:.7rem"><input id="hubBAddr" class="ltr" value="'+esc(url)+'" style="flex:1" placeholder="اكتب رابط أو كلمة بحث…"><button class="pri" data-f id="hubBGo">فتح</button><button data-f id="hubBSearch">🔍 بحث</button></div>'
-      + '<p style="color:var(--mut);font-size:.85rem;margin:0 0 .5rem">🛡️ الحماية شغالة: النوافذ محظورة • التحميل مسموح • لو أي زرار في الموقع مش بيستجيب، دوس «حماية: قوية» وحوّلها لـ «توافق» — ساعتها أزرار الموقع هتشتغل.</p>'
+      + '<div id="hubTabsBar" style="display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin:.3rem 0"></div>'
       + '<div id="hubBLoadBar"><i></i></div>'
+      + '<div id="hubBWrap" style="position:relative;border-radius:16px;overflow:hidden;background:#000"><button data-f id="hubBFloatDl" type="button" title="فتح أداة التحميل (لصق رابط الفيديو أو الإرسال لـ FDM)" style="position:absolute;top:10px;right:10px;z-index:12;background:rgba(2,132,199,.92);color:#fff;border:1px solid #38bdf8;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)" onclick="var b=document.getElementById(\'hubBVidDl\');if(b)b.click();else{var f=document.getElementById(\'idmFloatBtn\');if(f)f.click();}">⬇ تحميل</button><button data-f id="hubBFloatFull" title="دوس مرتين للتكبير" style="position:absolute;bottom:8px;left:8px;z-index:10;border:0;border-radius:999px;width:3rem;height:3rem;background:#000000aa;color:#fff;font-size:1.4rem;cursor:pointer">⛶</button><iframe id="hubBFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox allow-modals allow-presentation allow-orientation-lock allow-storage-access-by-user-activation" allow="fullscreen *; autoplay *; encrypted-media *; picture-in-picture *; clipboard-write *; accelerometer *; gyroscope *" allowfullscreen referrerpolicy="no-referrer" style="width:100%;height:66vh;border:0;background:#000"></iframe></div>'
+      + '<div id="hubBStrip" style="background:#1e1a16;border-radius:12px;padding:.6rem 1rem;text-align:center;cursor:pointer;margin:.5rem 0;font-weight:700">👆 دوس مرتين هنا — الشاشة تكبر / ترجع</div>'
       + '<div id="hubBTools">'
       + '<h4>🧰 أدوات المتصفح — Smart Entertainment Browser</h4>'
       + '<div class="hubToolRow"><button data-f id="hubTBtnTabs">🗂️ التبويبات</button><button data-f id="hubTBtnHist">🕘 السجل</button><button data-f id="hubTBtnFav">⭐ المفضلة</button><button data-f id="hubTBtnDl">⬇️ التنزيلات</button><button data-f id="hubTBtnPlat">🎬 المنصات</button><button data-f id="hubTBtnSess">🔐 الجلسات</button><button data-f id="hubTBtnShield">🛡️ الحماية</button></div>'
       + '<div id="hubTPanel"></div>'
       + '<p style="font-size:.8rem;color:#94a3b8;margin:.5rem 0 0">تنبيه صادق: المواقع جوه iframe — المتصفح هنا بيحفظ التبويبات والسجل والمفضلة والجلسات المحلية، لكن الكوكيز جوه الموقع نفسه بتفضل عند الموقع ومش بنقدر نمسحها من بره. زر «مسح بيانات الموقع» بيمسح اللي عندنا وبيفتح صفحة الموقع لتسجيل الخروج.</p>'
       + '</div>'
-      + '<div id="hubBStrip" style="background:#1e1a16;border-radius:12px;padding:.6rem 1rem;text-align:center;cursor:pointer;margin-bottom:.5rem;font-weight:700">👆 دوس مرتين هنا — الشاشة تكبر / ترجع</div>'
-      + '<div id="hubBWrap" style="position:relative;border-radius:16px;overflow:hidden;background:#000"><button data-f id="hubBFloatDl" type="button" title="فتح أداة التحميل (لصق رابط الفيديو أو الإرسال لـ FDM)" style="position:absolute;top:10px;right:10px;z-index:12;background:rgba(2,132,199,.92);color:#fff;border:1px solid #38bdf8;border-radius:10px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)" onclick="var b=document.getElementById(\'hubBVidDl\');if(b)b.click();else{var f=document.getElementById(\'idmFloatBtn\');if(f)f.click();}">⬇ تحميل</button><button data-f id="hubBFloatFull" title="دوس مرتين للتكبير" style="position:absolute;bottom:8px;left:8px;z-index:10;border:0;border-radius:999px;width:3rem;height:3rem;background:#000000aa;color:#fff;font-size:1.4rem;cursor:pointer">⛶</button><iframe id="hubBFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox allow-modals allow-presentation allow-orientation-lock allow-storage-access-by-user-activation" allow="fullscreen *; autoplay *; encrypted-media *; picture-in-picture *; clipboard-write *; accelerometer *; gyroscope *" allowfullscreen referrerpolicy="no-referrer" style="width:100%;height:62vh;border:0;background:#000"></iframe></div>'
       + '<button data-f id="hubBExitFill">✕ خروج من ملء الفيديو</button>'
       + '<div id="hubBWatchHint" style="display:none">دوس مرة لإظهار الأزرار • دوس مرتين للخروج</div>'
       + '<button data-f id="hubBRotateBtn" style="display:none">🔄 اقلب الصورة</button>'
@@ -5771,6 +6175,28 @@ applyLang(); applyPic();
     })();
     // Make sure the frame starts in STRICT mode even if an older version set it otherwise
     (function(){ var f = document.getElementById('hubBFrame'); if(f) f.setAttribute('sandbox', HUB_SB_STRICT); })();
+    // ── V29.65: زرار ⋮ بيفتح/يقفل قايمة الأدوات، وبتتقفل لوحدها بعد أي اختيار ──
+    (function(){
+      var btn = document.getElementById('hubBMoreBtn');
+      var panel = document.getElementById('hubBMore');
+      if (!btn || !panel) return;
+      function setOpen(open){
+        panel.hidden = !open;
+        var b2 = document.getElementById('hubBMoreBk'); if (b2) b2.hidden = !open;
+        btn.textContent = open ? '✕' : '⋮';
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.title = open ? 'اقفل القايمة' : 'كل الأدوات';
+      }
+      var bk = document.getElementById('hubBMoreBk');
+      var x  = document.getElementById('hubBMoreX');
+      btn.onclick = function(ev){ ev.stopPropagation(); setOpen(panel.hidden); };
+      if (bk) bk.onclick = function(){ setOpen(false); };
+      if (x)  x.onclick  = function(ev){ ev.stopPropagation(); setOpen(false); };
+      panel.addEventListener('click', function(ev){
+        if (ev.target.closest('button') && ev.target.id !== 'hubBMoreX') setTimeout(function(){ setOpen(false); }, 80);
+      });
+      document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && !panel.hidden) setOpen(false); });
+    })();
     var _h=document.getElementById('hubBVideoFill'); if(_h) _h.onclick = hubToggleVideoFill;
     var _h=document.getElementById('hubBExitFill'); if(_h) _h.onclick = function(){ hubExitWatch(); };
     // Double-tap on the floating button now toggles VIDEO fill (the video itself), not just the frame
@@ -5785,10 +6211,19 @@ applyLang(); applyPic();
     };
     var _h=document.getElementById('hubBExpand'); if(_h) _h.onclick = hubFullToggle;
     var _h=document.getElementById('hubBGo'); if(_h) _h.onclick = function(){ var u = document.getElementById('hubBAddr').value.trim(); if(!u) return; if(!/^https?:\/\//i.test(u)) u = 'https://' + u; hubNavigate(u); };
+    (function(){ var a = document.getElementById('hubBAddr'); if(!a) return;
+      a.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); var b = document.getElementById('hubBGo'); if (b) b.click(); try { a.blur(); } catch(e){} } });
+    })();
     var _h=document.getElementById('hubBSearch'); if(_h) _h.onclick = function(){
       var q = document.getElementById('hubBAddr').value.trim(); if(!q) return;
-      // Google blocks framing, so in-app search uses DuckDuckGo HTML (framing-friendly). Google opens externally.
-      hubNavigate('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q));
+      var gq = encodeURIComponent(q);
+      if (window.Android && Android.openInside) {
+        Android.openInside('https://www.google.com/search?q=' + gq);
+        document.getElementById('hubBMsg').textContent = 'فتح بحث جوجل داخل التطبيق.';
+        return;
+      }
+      // Web build only: Google blocks framing, so the iframe uses DuckDuckGo HTML.
+      hubNavigate('https://html.duckduckgo.com/html/?q=' + gq);
       document.getElementById('hubBMsg').textContent = 'البحث جوه البرنامج بيستخدم DuckDuckGo — جوجل بيمنع التضمين جوه الصفحة.';
     };
     setTimeout(function(){
@@ -6547,9 +6982,10 @@ applyLang(); applyPic();
       const qStr = doms.length
         ? ('(' + doms.map(d => 'site:' + d).join(' OR ') + ') ' + q + ' -site:youtube.com -site:dailymotion.com')
         : (q + ' مشاهدة -site:youtube.com -site:dailymotion.com');
-      const u = 'https://www.bing.com/search?q=' + encodeURIComponent(qStr);
+      const u = 'https://www.google.com/search?q=' + encodeURIComponent(qStr);
       closeGS();
       try {
+        if (window.Android && Android.openInside) { Android.openInside(u); return; }
         if (typeof hubBrowser === 'function') hubBrowser(u, 'بحث مواقعك: ' + q);
         else openExternalOrFrame(u, q);
       } catch { openExternalOrFrame(u, q); }
@@ -7151,7 +7587,13 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
 .ultProg{height:6px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:6px}
 .ultProg>span{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e)}
 .ultBox{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:10px}
-@media(max-width:640px){#ultQuickBar{bottom:8px;left:8px;right:8px;justify-content:center}}
+@media(max-width:640px){#ultQuickBar{bottom:8px;left:8px;right:8px;justify-content:center;gap:5px;padding:5px 6px}
+#ultQuickBar button{padding:5px 8px;font-size:11.5px}
+#ultQuickBar .ultStatus{font-size:10.5px;padding:0 4px}}
+/* مساحة محفوظة أسفل كل شاشة بقدر ارتفاع الشريط السفلي — عشان مفيش محتوى يتخبى تحته */
+.sc{padding-bottom:calc(var(--ultBarH, 76px) + 1.1rem + env(safe-area-inset-bottom)) !important}
+#dbgBtn{bottom:calc(var(--ultBarH, 76px) + .9rem + env(safe-area-inset-bottom)) !important;left:8px !important;opacity:.6 !important}
+#dbgBtn:active{opacity:1 !important}
 </style>
 
 <div id="ultQuickBar" aria-label="أدوات Hub السريعة">
@@ -7162,6 +7604,33 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
   <button type="button" class="ultHideMin" id="ultKeysBtn" title="مفاتيح API وملفات الأوفلاين vendor">🔑 المفاتيح / أوفلاين</button>
   <button type="button" class="ultHideMin" id="ultUpdBtn" title="التحديثات والخلفية">🔄 التحديثات</button>
   <button type="button" id="ultMinBtn" title="طي/توسيع الشريط">▾</button>
+<script>
+/* v29.75.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
+   عشان .sc ياخد padding-bottom مضبوط ومفيش محتوى يتغطى تحته على أى شاشة */
+(function(){
+  function syncBarH(){
+    try{
+      var b = document.getElementById('ultQuickBar');
+      if(!b) return;
+      var h = Math.ceil(b.getBoundingClientRect().height) || 0;
+      document.documentElement.style.setProperty('--ultBarH', h + 'px');
+    }catch(e){}
+  }
+  window.__syncBarH = syncBarH;
+  ['DOMContentLoaded','load','resize','orientationchange'].forEach(function(ev){
+    window.addEventListener(ev, function(){ syncBarH(); setTimeout(syncBarH, 120); });
+  });
+  setTimeout(syncBarH, 60); setTimeout(syncBarH, 400); setTimeout(syncBarH, 1500);
+  document.addEventListener('DOMContentLoaded', function(){
+    try{
+      var b = document.getElementById('ultQuickBar');
+      if(b && window.MutationObserver){
+        new MutationObserver(syncBarH).observe(b, {attributes:true, attributeFilter:['class','style']});
+      }
+    }catch(e){}
+  });
+})();
+</script>
 </div>
 
 <div class="ultOverlay" id="cinOverlay" aria-hidden="true">
@@ -7286,7 +7755,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
       <button type="button" id="updCloseBtn">إغلاق ✕</button>
     </div>
     <div class="ultBox">
-      <div style="font-size:13px;margin-bottom:6px"><b>الإصدار الحالي:</b> <span class="ltr" id="updCurVer">29.49.0-hub</span></div>
+      <div style="font-size:13px;margin-bottom:6px"><b>الإصدار الحالي:</b> <span class="ltr" id="updCurVer">29.68.0-hub</span></div>
       <div class="ultRow">
         <label style="font-size:12px">فترة التحقق التلقائي:</label>
         <select id="updFreqSel">
@@ -8000,7 +8469,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
       msg.textContent = 'جارٍ التحقق من الإصدار…';
       try {
         const d = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.49.0-hub');
+        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.75.0-hub');
         msg.textContent = d.version && d.version !== cur
           ? '🆕 يوجد إصدار أحدث: ' + d.version + ' (الحالي: ' + cur + '). يُنصح بأخذ نسخة احتياطية والتحقق من SHA-256 قبل الاستبدال.'
           : '✅ أنت على أحدث إصدار متاح (' + cur + ').';
@@ -8281,7 +8750,9 @@ body[data-theme=nordic] #egClock{background:rgba(46,52,64,.78)}
     var wb = $('gsWebBtn');
     if (wb) wb.onclick = function(){
       close();
-      openExternal('https://www.bing.com/search?q=' + encodeURIComponent(q + ' مشاهدة اون لاين'));
+      var _gu = 'https://www.google.com/search?q=' + encodeURIComponent(q + ' مشاهدة اون لاين');
+      if (window.Android && Android.openInside) { Android.openInside(_gu); return; }
+      openExternal(_gu);
     };
   }
 
@@ -8443,26 +8914,63 @@ body[data-theme=nordic] #egClock{background:rgba(46,52,64,.78)}
     return saveSrtFile(title, buildSrt(cues));
   }
 
+  /* نافذة كتابة داخلية — prompt() في WebView بترجّع null (مفيش onJsPrompt في MainActivity) */
+  window.ultAsk = function(opts){
+    opts = opts || {};
+    return new Promise(function(resolve){
+      var old = document.getElementById('ultAskOv'); if (old) old.remove();
+      var ov = document.createElement('div');
+      ov.id = 'ultAskOv';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:1rem';
+      ov.innerHTML = '<div style="background:#141821;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:1rem;width:min(92vw,470px);direction:rtl">'
+        + '<div style="font-size:.98rem;font-weight:700;margin-bottom:.35rem">' + (opts.title || '') + '</div>'
+        + (opts.hint ? '<div style="font-size:.8rem;color:#9aa6b8;margin-bottom:.6rem;line-height:1.55">' + opts.hint + '</div>' : '')
+        + '<input id="ultAskInp" type="text" value="' + String(opts.value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" style="width:100%;box-sizing:border-box;padding:.7rem .8rem;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#0d1016;color:#eef1f6;font-size:.95rem;direction:ltr;text-align:left" />'
+        + '<div style="display:flex;gap:.5rem;margin-top:.7rem">'
+        + '<button data-f id="ultAskOk" style="flex:1;padding:.62rem;border-radius:10px;font-weight:700">' + (opts.ok || 'تم') + '</button>'
+        + '<button data-f id="ultAskNo" style="flex:0 0 auto;padding:.62rem .9rem;border-radius:10px">إلغاء</button>'
+        + '</div></div>';
+      document.body.appendChild(ov);
+      var inp = ov.querySelector('#ultAskInp');
+      var done = false;
+      var close = function(v){ if (done) return; done = true; try { ov.remove(); } catch(e){} resolve(v); };
+      ov.querySelector('#ultAskOk').onclick = function(e){ e.stopPropagation(); close((inp.value || '').trim() || null); };
+      ov.querySelector('#ultAskNo').onclick = function(e){ e.stopPropagation(); close(null); };
+      inp.onkeydown = function(e){ if (e.key === 'Enter'){ e.preventDefault(); close((inp.value || '').trim() || null); } };
+      setTimeout(function(){ try { inp.focus(); inp.select(); } catch(e){} }, 90);
+    });
+  };
+
   async function fetchSubsByTitle(title){
     if (!title || !String(title).trim()) { say('مفيش اسم للفيلم'); return false; }
-    say('بيدور على ترجمة لـ «' + title + '»…');
+    var cands = (typeof chanCandidates === 'function') ? chanCandidates(title) : [];
+    var shown = cands.length ? cands[0] : title;
+    say('بيدور على ترجمة لـ «' + shown + '»…');
     var meta = null;
-    try { if (typeof guessMetaAll === 'function') meta = await guessMetaAll(title); } catch(e){}
-    if (!meta) { say('مش لاقي بيانات الفيلم — جرّب الاسم بالإنجليزي'); return false; }
+    try { if (typeof guessMetaAll === 'function') meta = await guessMetaAll(title); } catch(e){ console.warn('[SUB] meta: ' + e.message); }
+    if (!meta) {
+      var typed = await window.ultAsk({
+        title: 'مش لاقي الفيلم من اسم القناة',
+        hint: 'اكتب اسم الفيلم بالإنجليزي. لو عارف سنة الإنتاج اكتبها جنبه — بتفرق كتير في البحث.',
+        value: shown || '',
+        ok: 'دوّر'
+      });
+      if (!typed) { say('اتلغى البحث'); return false; }
+      try { meta = await guessMetaAll(typed.trim()); } catch(e){}
+      if (!meta) { say('مش لاقي الفيلم — جرّب تكتب الاسم بالإنجليزي بالظبط'); return false; }
+    }
+    say('لاقي «' + (meta.title || shown) + (meta.year ? ' (' + meta.year + ')' : '') + '» — بيدور على الترجمة…');
     var cues = null;
     var langs = ['ar', 'en'];
     for (var i = 0; i < langs.length; i++){
-      try {
-        if (typeof fetchSubsAll === 'function') cues = await fetchSubsAll(meta, langs[i]);
-      } catch(e){ cues = null; }
+      try { if (typeof fetchSubsAll === 'function') cues = await fetchSubsAll(meta, langs[i]); } catch(e){ cues = null; }
       if (cues && cues.length) break;
     }
-    if (!cues || !cues.length) { say('مفيش ترجمة متاحة للفيلم ده'); return false; }
-    var ok = saveSrtFile(title, buildSrt(cues));
+    if (!cues || !cues.length) { say('مفيش ترجمة متاحة للعمل ده'); return false; }
+    var ok = saveSrtFile((meta.title || shown) + (meta.year ? ' ' + meta.year : ''), buildSrt(cues));
     if (ok) say('اتحفظت الترجمة (' + cues.length + ' سطر)');
     return ok;
   }
-
   async function downloadSubsFor(title){
     if (saveLoadedSubs(title)) { say('اتحفظت الترجمة المحمّلة'); return true; }
     return fetchSubsByTitle(title);
@@ -8877,24 +9385,44 @@ body[data-theme=nordic] #egClock{background:rgba(46,52,64,.78)}
 })();
 </script>
 <script>
-/* D-pad / remote navigation for the player (Android TV, smart TV, TV boxes). */
+/* Native player mode: keep the page transparent so the ExoPlayer surface shows through the controls. */
+window.__nativeMode = function(on){ try{ document.body.classList.toggle('nativeMode', !!on); }catch(e){} };
+
+/* D-pad / remote navigation (Android TV, smart TV, TV boxes).
+   WebView does not move focus between controls by itself, so a remote gets stuck. */
 (function(){
   'use strict';
-  function list(){
+  function visible(el){
+    if (!el || el.disabled) return false;
+    if (el.offsetParent === null) return false;
+    try { var st = getComputedStyle(el); if (st.visibility === 'hidden' || st.display === 'none' || st.pointerEvents === 'none') return false; } catch(e) {}
+    return true;
+  }
+  function playerList(){
     var p = document.getElementById('player');
-    if (!p || p.classList.contains('hide')) return [];
-    var nodes = p.querySelectorAll('#pc2 button, #ptop button, #pbot button, #pbot input, #perr button');
-    var out = [];
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el && el.offsetParent !== null && !el.disabled) out.push(el);
-    }
+    if (!p || p.classList.contains('hide')) return null;
+    var nodes = p.querySelectorAll('#pc2 button, #ptop button, #pbot button, #pbot input, #perr button'), out = [];
+    for (var i = 0; i < nodes.length; i++) if (visible(nodes[i])) out.push(nodes[i]);
+    return out;
+  }
+  function pageList(){
+    var sel = 'button, [href], input, select, textarea, [onclick], [data-f], [data-openext], [data-platapp], [role="button"], .card[data-f], [tabindex]:not([tabindex="-1"])';
+    var nodes = document.querySelectorAll(sel), out = [];
+    for (var i = 0; i < nodes.length; i++) if (visible(nodes[i])) out.push(nodes[i]);
     return out;
   }
   document.addEventListener('keydown', function(e){
     var k = e.key;
     if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'Enter' && k !== ' ') return;
-    var items = list();
+    var inPlayer = playerList();
+    var items = (inPlayer && inPlayer.length) ? inPlayer : (inPlayer ? [] : pageList());
+    if (inPlayer && !inPlayer.length) {
+      // player open but toolbar hidden: OK or any arrow brings it back
+      e.preventDefault();
+      try { if (typeof showCtl === 'function') showCtl(); } catch (err) {}
+      setTimeout(function(){ var again = playerList(); if (again && again.length) { try { again[0].focus(); } catch (err) {} } }, 60);
+      return;
+    }
     if (!items.length) return;
     var idx = items.indexOf(document.activeElement);
     if (k === 'Enter' || k === ' ') {
