@@ -698,6 +698,8 @@ public class MainActivity extends AppCompatActivity {
             nativeCloseBtn.setTextColor(Color.WHITE);
             nativeCloseBtn.setBackgroundColor(0x99000000);
             nativeCloseBtn.setPadding(dp(16), dp(6), dp(16), dp(6));
+            nativeCloseBtn.setFocusable(true);
+            nativeCloseBtn.setFocusableInTouchMode(true);
             nativeCloseBtn.setOnClickListener(v -> {
                 if (webView != null) webView.setVisibility(View.VISIBLE);
                 evalJs("try{if(typeof closePlayer==='function')closePlayer();}catch(e){}");
@@ -718,6 +720,8 @@ public class MainActivity extends AppCompatActivity {
             nativeMenuBtn.setTextColor(Color.WHITE);
             nativeMenuBtn.setBackgroundColor(0x99000000);
             nativeMenuBtn.setPadding(dp(16), dp(6), dp(16), dp(6));
+            nativeMenuBtn.setFocusable(true);
+            nativeMenuBtn.setFocusableInTouchMode(true);
             nativeMenuBtn.setOnClickListener(v -> {
                 if (webView == null) return;
                 if (webView.getVisibility() == View.VISIBLE) {
@@ -741,6 +745,7 @@ public class MainActivity extends AppCompatActivity {
         }
         nativeMenuBtn.setVisibility(View.VISIBLE);
         try { nativeMenuBtn.bringToFront(); } catch (Throwable ignored) {}
+        try { nativeMenuBtn.requestFocus(); } catch (Throwable ignored) {}
     }
 
     private void hideNativeOverlay() {
