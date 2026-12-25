@@ -125,6 +125,7 @@ public class MainActivity extends AppCompatActivity {
     private final Set<String> caughtUrls = Collections.synchronizedSet(new LinkedHashSet<>());
     private long lastBackPressMs = 0L;
     private boolean nativeActive = false;
+    private TextView nativeCloseBtn;
     private boolean isTvDevice = false;
 
     // ── WebView chrome plumbing (file pickers / fullscreen / popups / permissions)
@@ -338,6 +339,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onPlayerError(@NonNull PlaybackException error) {
+                hideNativeOverlay();
                 String msg = error.getMessage() != null ? error.getMessage() : "codec_or_network";
                 String escaped = JSONObject.quote(msg);
                 evalJs("if(window.__nativePlayerError) window.__nativePlayerError(" + escaped + ");");
@@ -681,11 +683,88 @@ public class MainActivity extends AppCompatActivity {
         appBrowserWeb.loadUrl(url);
     }
 
+    /** Native ExoPlayer takes the screen: the web layer steps aside so the video is never
+     *  hidden behind the HTML page (that is why audio played with a black picture). */
+    private void showNativeOverlay() {
+        nativeActive = true;
+        nativePlayerView.setVisibility(View.VISIBLE);
+        try { nativePlayerView.bringToFront(); } catch (Throwable ignored) {}
+        if (webView != null) webView.setVisibility(View.INVISIBLE);
+        if (nativeCloseBtn == null) {
+            nativeCloseBtn = new TextView(this);
+            nativeCloseBtn.setText("\u2715");
+            nativeCloseBtn.setTextSize(20);
+            nativeCloseBtn.setTextColor(Color.WHITE);
+            nativeCloseBtn.setBackgroundColor(0x99000000);
+            nativeCloseBtn.setPadding(dp(16), dp(6), dp(16), dp(6));
+            nativeCloseBtn.setOnClickListener(v -> {
+                if (webView != null) webView.setVisibility(View.VISIBLE);
+                evalJs("try{if(typeof closePlayer==='function')closePlayer();}catch(e){}");
+            });
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.gravity = Gravity.TOP | Gravity.END;
+            lp.topMargin = dp(14);
+            lp.rightMargin = dp(14);
+            ((ViewGroup) findViewById(android.R.id.content)).addView(nativeCloseBtn, lp);
+        }
+        nativeCloseBtn.setVisibility(View.VISIBLE);
+        try { nativeCloseBtn.bringToFront(); } catch (Throwable ignored) {}
+    }
+
+    private void hideNativeOverlay() {
+        nativeActive = false;
+        if (nativePlayerView != null) nativePlayerView.setVisibility(View.GONE);
+        if (nativeCloseBtn != null) nativeCloseBtn.setVisibility(View.GONE);
+        if (webView != null) {
+            webView.setVisibility(View.VISIBLE);
+            webView.setBackgroundColor(Color.BLACK);
+        }
+    }
+
     private void openExternalUrl(String url) {
+        if (url == null || url.trim().isEmpty()) return;
+        final String u = url.trim();
         try {
-            Intent intent = url.startsWith("intent://")
-                    ? Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
-                    : new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            if (u.startsWith("intent://")) {
+                Intent parsed = Intent.parseUri(u, Intent.URI_INTENT_SCHEME);
+                parsed.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(parsed);
+                    return;
+                } catch (Exception noApp) {
+                    String fallback = parsed.getStringExtra("browser_fallback_url");
+                    if (fallback != null && !fallback.isEmpty()) { openExternalUrl(fallback); return; }
+                    throw noApp;
+                }
+            }
+            if (u.startsWith("http://") || u.startsWith("https://")) {
+                // Streams must go to a real video player. A plain ACTION_VIEW with no MIME type
+                // hands the URL to the browser, which just hangs on an m3u8 - that was the bug.
+                String[] players = {"org.videolan.vlc", "com.mxtech.videoplayer.ad", "com.mxtech.videoplayer.pro"};
+                for (String pkg : players) {
+                    try {
+                        Intent vi = new Intent(Intent.ACTION_VIEW);
+                        vi.setDataAndType(Uri.parse(u), "video/*");
+                        vi.setPackage(pkg);
+                        vi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(vi);
+                        return;
+                    } catch (Exception notInstalled) { /* try the next player */ }
+                }
+                try {
+                    Intent any = new Intent(Intent.ACTION_VIEW);
+                    any.setDataAndType(Uri.parse(u), "video/*");
+                    any.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(Intent.createChooser(any, "افتح القناة بـ"));
+                    return;
+                } catch (Exception none) {
+                    mainHandler.post(() -> Toast.makeText(MainActivity.this,
+                            "مفيش مشغّل خارجي مثبّت — نزّل VLC أو MX Player", Toast.LENGTH_LONG).show());
+                    return;
+                }
+            }
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
         } catch (Exception e) {
@@ -1114,10 +1193,8 @@ public class MainActivity extends AppCompatActivity {
         public void play(String url) {
             mainHandler.post(() -> {
                 if (url == null || url.trim().isEmpty()) return;
-                nativeActive = true;
                 requestAudioFocus();
-                nativePlayerView.setVisibility(View.VISIBLE);
-                webView.setBackgroundColor(Color.TRANSPARENT);
+                showNativeOverlay();
                 MediaItem item = MediaItem.fromUri(Uri.parse(url));
                 exoPlayer.setMediaItem(item);
                 exoPlayer.prepare();
@@ -1128,14 +1205,12 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void stop() {
             mainHandler.post(() -> {
-                nativeActive = false;
                 abandonAudioFocus();
                 if (exoPlayer != null) {
                     exoPlayer.stop();
                     exoPlayer.clearMediaItems();
                 }
-                nativePlayerView.setVisibility(View.GONE);
-                webView.setBackgroundColor(Color.BLACK);
+                hideNativeOverlay();
             });
         }
 
@@ -1173,6 +1248,16 @@ public class MainActivity extends AppCompatActivity {
 
     // JavaScript bridge: window.Android
     public class AndroidBridge {
+        @JavascriptInterface
+        public void openInside(final String url) {
+            if (url != null && !url.trim().isEmpty()) {
+                final String u = url.trim();
+                runOnUiThread(new Runnable() {
+                    @Override public void run() { MainActivity.this.openInside(u); }
+                });
+            }
+        }
+
         @JavascriptInterface
         public void openExternal(String url) {
             if (url != null && !url.trim().isEmpty()) {
@@ -1403,14 +1488,12 @@ public class MainActivity extends AppCompatActivity {
         // 1. If native ExoPlayer overlay is active, close it cleanly first
         if (nativeActive) {
             evalJs("try{if(typeof closePlayer==='function'){closePlayer();}else if(window.NativePlayer){window.NativePlayer.stop();}}catch(e){window.NativePlayer&&window.NativePlayer.stop();}");
-            nativeActive = false;
             abandonAudioFocus();
             if (exoPlayer != null) {
                 exoPlayer.stop();
                 exoPlayer.clearMediaItems();
             }
-            nativePlayerView.setVisibility(View.GONE);
-            webView.setBackgroundColor(Color.BLACK);
+            hideNativeOverlay();
             return;
         }
         // 2. Ask the SPA (modals / player / overlays) to handle Back first
