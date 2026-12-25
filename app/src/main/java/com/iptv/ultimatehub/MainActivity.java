@@ -126,6 +126,7 @@ public class MainActivity extends AppCompatActivity {
     private long lastBackPressMs = 0L;
     private boolean nativeActive = false;
     private TextView nativeCloseBtn;
+    private TextView nativeMenuBtn;
     private boolean isTvDevice = false;
 
     // ── WebView chrome plumbing (file pickers / fullscreen / popups / permissions)
@@ -710,12 +711,43 @@ public class MainActivity extends AppCompatActivity {
         }
         nativeCloseBtn.setVisibility(View.VISIBLE);
         try { nativeCloseBtn.bringToFront(); } catch (Throwable ignored) {}
+        if (nativeMenuBtn == null) {
+            nativeMenuBtn = new TextView(this);
+            nativeMenuBtn.setText("\u2630");
+            nativeMenuBtn.setTextSize(22);
+            nativeMenuBtn.setTextColor(Color.WHITE);
+            nativeMenuBtn.setBackgroundColor(0x99000000);
+            nativeMenuBtn.setPadding(dp(16), dp(6), dp(16), dp(6));
+            nativeMenuBtn.setOnClickListener(v -> {
+                if (webView == null) return;
+                if (webView.getVisibility() == View.VISIBLE) {
+                    webView.setVisibility(View.INVISIBLE);
+                    try { nativePlayerView.bringToFront(); } catch (Throwable ignored) {}
+                    nativeMenuBtn.bringToFront();
+                    nativeCloseBtn.bringToFront();
+                } else {
+                    webView.setVisibility(View.VISIBLE);
+                    webView.bringToFront();
+                    nativeMenuBtn.bringToFront();
+                    nativeCloseBtn.bringToFront();
+                }
+            });
+            FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            mlp.gravity = Gravity.TOP | Gravity.START;
+            mlp.topMargin = dp(14);
+            mlp.leftMargin = dp(14);
+            ((ViewGroup) findViewById(android.R.id.content)).addView(nativeMenuBtn, mlp);
+        }
+        nativeMenuBtn.setVisibility(View.VISIBLE);
+        try { nativeMenuBtn.bringToFront(); } catch (Throwable ignored) {}
     }
 
     private void hideNativeOverlay() {
         nativeActive = false;
         if (nativePlayerView != null) nativePlayerView.setVisibility(View.GONE);
         if (nativeCloseBtn != null) nativeCloseBtn.setVisibility(View.GONE);
+        if (nativeMenuBtn != null) nativeMenuBtn.setVisibility(View.GONE);
         if (webView != null) {
             webView.setVisibility(View.VISIBLE);
             webView.setBackgroundColor(Color.BLACK);
