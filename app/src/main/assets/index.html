@@ -356,6 +356,42 @@ body.hubWatching #hubBWrap::after{right:0}
   <section class="sc" id="sc-cmp"></section>
   <section class="sc" id="sc-multi"><div class="mv"><div class="pane"><video id="mv0" playsinline></video><button data-f id="mp0"></button></div><div class="pane"><video id="mv1" playsinline muted></video><button data-f id="mp1"></button></div></div><div class="msg warn" id="mvn"></div></section>
  </main>
+<div id="ultQuickBar" aria-label="أدوات Hub السريعة">
+  <span class="ultStatus" id="ultConnStatus"><i class="ultDot" id="ultConnDot"></i><span id="ultConnTxt">متصل</span></span>
+  <button type="button" class="ultHideMin" id="ultCinBtn" title="السينما وشباك التذاكر">🎬 السينما</button>
+  <button type="button" class="ultHideMin" id="ultEpgBtn" title="دليل البرامج EPG">📅 دليل البرامج</button>
+  <button type="button" class="ultHideMin" id="ultStabBtn" title="وضع ثبات وأداء">⚡ ثبات وأداء</button>
+  <button type="button" class="ultHideMin" id="ultKeysBtn" title="مفاتيح API وملفات الأوفلاين vendor">🔑 المفاتيح / أوفلاين</button>
+  <button type="button" class="ultHideMin" id="ultUpdBtn" title="التحديثات والخلفية">🔄 التحديثات</button>
+  <button type="button" id="ultMinBtn" title="طي/توسيع الشريط">▾</button>
+<script>
+/* v29.75.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
+   عشان .sc ياخد padding-bottom مضبوط ومفيش محتوى يتغطى تحته على أى شاشة */
+(function(){
+  function syncBarH(){
+    try{
+      var b = document.getElementById('ultQuickBar');
+      if(!b) return;
+      var h = Math.ceil(b.getBoundingClientRect().height) || 0;
+      document.documentElement.style.setProperty('--ultBarH', h + 'px');
+    }catch(e){}
+  }
+  window.__syncBarH = syncBarH;
+  ['DOMContentLoaded','load','resize','orientationchange'].forEach(function(ev){
+    window.addEventListener(ev, function(){ syncBarH(); setTimeout(syncBarH, 120); });
+  });
+  setTimeout(syncBarH, 60); setTimeout(syncBarH, 400); setTimeout(syncBarH, 1500);
+  document.addEventListener('DOMContentLoaded', function(){
+    try{
+      var b = document.getElementById('ultQuickBar');
+      if(b && window.MutationObserver){
+        new MutationObserver(syncBarH).observe(b, {attributes:true, attributeFilter:['class','style']});
+      }
+    }catch(e){}
+  });
+})();
+</script>
+</div>
 </div>
 <div id="player" class="hide">
  <video id="video" playsinline webkit-playsinline></video>
@@ -7559,7 +7595,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
 
 
 <style id="ultV30Style">
-#ultQuickBar{position:fixed;bottom:14px;left:14px;z-index:9400;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.35);backdrop-filter:blur(8px);padding:6px 8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);max-width:calc(100vw - 28px)}
+#ultQuickBar{position:relative;flex:0 0 auto;z-index:40;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;background:#0f172a;border-top:1px solid rgba(56,189,248,.35);padding:6px 8px;box-shadow:0 -6px 18px rgba(0,0,0,.45);width:100%}
 #ultQuickBar button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}
 #ultQuickBar button:hover{border-color:#38bdf8;color:#38bdf8}
 #ultQuickBar button.ultOn{background:#0284c7;border-color:#38bdf8;color:#fff}
@@ -7587,51 +7623,20 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
 .ultProg{height:6px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:6px}
 .ultProg>span{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e)}
 .ultBox{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:10px}
-@media(max-width:640px){#ultQuickBar{bottom:8px;left:8px;right:8px;justify-content:center;gap:5px;padding:5px 6px}
+@media(max-width:640px){#ultQuickBar{gap:5px;padding:5px 6px}
 #ultQuickBar button{padding:5px 8px;font-size:11.5px}
 #ultQuickBar .ultStatus{font-size:10.5px;padding:0 4px}}
 /* مساحة محفوظة أسفل كل شاشة بقدر ارتفاع الشريط السفلي — عشان مفيش محتوى يتخبى تحته */
-.sc{padding-bottom:calc(var(--ultBarH, 76px) + 1.1rem + env(safe-area-inset-bottom)) !important}
-#dbgBtn{bottom:calc(var(--ultBarH, 76px) + .9rem + env(safe-area-inset-bottom)) !important;left:8px !important;opacity:.6 !important}
+.sc{padding-bottom:1.4rem !important}
+#dbgBtn{bottom:calc(var(--ultBarH, 74px) + 10px) !important;left:8px !important;opacity:.55 !important}
+/* الأزرار العائمة كانت بتقع تحت الشريط — بنرفعها فوقه */
+#ultBtn{bottom:calc(var(--ultBarH, 74px) + 10px) !important}
+#ultPip{bottom:calc(var(--ultBarH, 74px) + 10px) !important}
+#hubOutside{bottom:calc(var(--ultBarH, 74px) + 10px) !important}
 #dbgBtn:active{opacity:1 !important}
 </style>
 
-<div id="ultQuickBar" aria-label="أدوات Hub السريعة">
-  <span class="ultStatus" id="ultConnStatus"><i class="ultDot" id="ultConnDot"></i><span id="ultConnTxt">متصل</span></span>
-  <button type="button" class="ultHideMin" id="ultCinBtn" title="السينما وشباك التذاكر">🎬 السينما</button>
-  <button type="button" class="ultHideMin" id="ultEpgBtn" title="دليل البرامج EPG">📅 دليل البرامج</button>
-  <button type="button" class="ultHideMin" id="ultStabBtn" title="وضع ثبات وأداء">⚡ ثبات وأداء</button>
-  <button type="button" class="ultHideMin" id="ultKeysBtn" title="مفاتيح API وملفات الأوفلاين vendor">🔑 المفاتيح / أوفلاين</button>
-  <button type="button" class="ultHideMin" id="ultUpdBtn" title="التحديثات والخلفية">🔄 التحديثات</button>
-  <button type="button" id="ultMinBtn" title="طي/توسيع الشريط">▾</button>
-<script>
-/* v29.75.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
-   عشان .sc ياخد padding-bottom مضبوط ومفيش محتوى يتغطى تحته على أى شاشة */
-(function(){
-  function syncBarH(){
-    try{
-      var b = document.getElementById('ultQuickBar');
-      if(!b) return;
-      var h = Math.ceil(b.getBoundingClientRect().height) || 0;
-      document.documentElement.style.setProperty('--ultBarH', h + 'px');
-    }catch(e){}
-  }
-  window.__syncBarH = syncBarH;
-  ['DOMContentLoaded','load','resize','orientationchange'].forEach(function(ev){
-    window.addEventListener(ev, function(){ syncBarH(); setTimeout(syncBarH, 120); });
-  });
-  setTimeout(syncBarH, 60); setTimeout(syncBarH, 400); setTimeout(syncBarH, 1500);
-  document.addEventListener('DOMContentLoaded', function(){
-    try{
-      var b = document.getElementById('ultQuickBar');
-      if(b && window.MutationObserver){
-        new MutationObserver(syncBarH).observe(b, {attributes:true, attributeFilter:['class','style']});
-      }
-    }catch(e){}
-  });
-})();
-</script>
-</div>
+
 
 <div class="ultOverlay" id="cinOverlay" aria-hidden="true">
   <div class="ultCard">
