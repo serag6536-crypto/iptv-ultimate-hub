@@ -223,6 +223,8 @@ body.hubWatching #hubBMore{display:none!important}
 /* V29.9 — Hub: duplicates removed (hidden, handlers stay harmless). Kept: فتح / بحث / ملء الشاشة / حظر النوافذ / منع الإعلانات / إرسال-تحميل */
 #hubBRotate,#hubBPiP,#hubBVol,#hubBWatch,#hubBVideoFill,#hubBZoomIn,#hubBZoomOut,#hubBFull,#hubZoomLabel,#hubOpenExt,#hubNewExt,[data-openext]{display:none!important}
 body.hubWatching #dbgBtn,body.hubWatching #dbgPanel,body.hubWatching #ultBtn,body.hubWatching #ultPip{display:none!important}
+/* v29.82: ممنوع أي زرار عايم يبان فوق المشغّل */
+body.playing #dbgBtn,body.playing #dbgPanel,body.playing #ultBtn,body.playing #ultPip,body.playing #ultQuickBar,body.playing #ultRestoreDot{display:none!important}
 body.hubWatching #hubBWrap,body.hubWatching #hubBWrap #hubBFrame{border:0!important;border-radius:0!important;margin:0!important;padding:0!important;max-width:none!important}
 /* invisible edge sensors in full-screen: touching/hovering an edge brings the controls back, double-tap on it = exit */
 body.hubWatching #hubBWrap::before,body.hubWatching #hubBWrap::after{content:'';position:fixed;top:0;bottom:0;width:26px;z-index:10000;touch-action:manipulation}
@@ -258,7 +260,7 @@ body.hubWatching #hubBWrap::after{right:0}
   // AES-GCM (WebCrypto), non-extractable key kept in IndexedDB, in-memory decrypted cache.
   // The page boot waits for window.__privReady. Old XOR data migrates automatically.
   // If WebCrypto/IndexedDB is unavailable (insecure context), the old XOR behaviour is kept as a fallback.
-  window.APP_VERSION='29.81.0-hub';
+  window.APP_VERSION='29.83.0-hub';
 /* تحميل أندرويد: downloadStream بيفهم HLS وبيبعث UA/Referer — وبيرجع للقديم لو مش موجود */
 window.androidDownload = function(url, name){
   try{
@@ -373,7 +375,7 @@ window.androidDownload = function(url, name){
   <button type="button" class="ultHideMin" id="ultUpdBtn" title="التحديثات والخلفية">🔄 التحديثات</button>
   <button type="button" id="ultMinBtn" title="طي/توسيع الشريط">▾</button>
 <script>
-/* v29.81.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
+/* v29.83.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
    عشان .sc ياخد padding-bottom مضبوط ومفيش محتوى يتغطى تحته على أى شاشة */
 (function(){
   function syncBarH(){
@@ -406,7 +408,7 @@ window.androidDownload = function(url, name){
  <div id="st"><div class="spin"></div><span id="stT"></span></div>
  <div id="banner"><img id="bnI"><div><b id="bnT"></b><small id="bnS"></small></div></div>
  <div id="hud"></div><div id="sub"></div>
- <div id="ptop"><button class="ib" id="pBack" data-f></button><div class="tt"><b id="pT"></b><small id="pI"></small><small id="epgLine" style="color:#ffd166;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></small><small id="pM" style="color:#9fe8c2"></small></div><button class="ib" id="pDlTop" data-f title="تحميل هذا الفيديو" aria-label="تحميل هذا الفيديو" style="background:linear-gradient(135deg,#00b4d8,#0077b6);color:#fff;border:none;font-size:1.15rem;flex:0 0 auto">⬇</button><button class="ib" id="pX" data-f></button></div>
+ <div id="ptop"><button class="ib" id="pBack" data-f></button><div class="tt"><b id="pT"></b><small id="pI"></small><small id="epgLine" style="color:#ffd166;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></small><small id="pM" style="color:#9fe8c2"></small><small id="pV" style="color:#7f8ea3;direction:ltr;letter-spacing:.2px"></small></div><button class="ib" id="pDlTop" data-f title="تحميل هذا الفيديو" aria-label="تحميل هذا الفيديو" style="background:linear-gradient(135deg,#00b4d8,#0077b6);color:#fff;border:none;font-size:1.15rem;flex:0 0 auto">⬇</button><button class="ib" id="pX" data-f></button></div>
  <div id="pbot"><div id="seek"><span id="tc">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" style="flex:1" data-f><span id="td">0:00</span></div><div class="pc2" id="pc2"></div></div>
  <div id="qp" class="hide"></div><div id="pop" class="hide"></div>
  <div id="perr" class="hide"><div style="font-size:3rem">⚠</div><b>Playback failed</b><div id="perrT" style="max-width:36rem;line-height:1.8;color:#cfd6e4"></div><div class="g" id="perrB"></div></div>
@@ -746,6 +748,8 @@ function isTyping(){
   return a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable;
 }
 function show(sc, title, sub){
+  /* v29.82: لو المشغّل فاتح وانت رايح لشاشة تانية (زي الإعدادات) اقفله نضيف — قبل كده كان يفضل فاتح والفيديو ميت */
+  try { if (sc !== 'player' && !$('#player').classList.contains('hide')) closePlayer(); } catch(e) {}
   ST.sc = sc; $$('.sc').forEach(s => s.classList.toggle('on', s.id === 'sc-' + sc));
   $('#hT').textContent = title || 'Free IPTV'; $('#hS').textContent = sub !== undefined ? sub : (client ? (client.p.name + (client.summary ? ' • ' + client.summary : '')) : '');
   $('#bBack').classList.toggle('hide', sc === 'servers' && !NAVS.length); $('#bSearch').classList.toggle('hide', !['list', 'home'].includes(sc));
@@ -4170,8 +4174,96 @@ function vdSetup(o){
   if (hasUrl && $('#vdDirect2')) $('#vdDirect2').onclick = () => { closeModal(); const fn = vdSafe(o.title || (o.url.split('/').pop() || 'video').split('?')[0]); const ext = ((o.url.split('?')[0].match(/\.([a-z0-9]{2,4})$/i) || [])[1] || 'mp4').toLowerCase(); dlExternal(o.url, fn + '.' + ext); };
   $('#vdRetry').onclick = async () => { await WEBARIA.ping(); if (WEBARIA.helper) vdOpen(o); else toast(ar ? 'الأداة لسه مش شغّالة على 127.0.0.1:6800' : 'Helper still not reachable on 127.0.0.1:6800', 3000); };
 }
+/* ═══ v29.82: تحميل من المواقع — بياخد الستريم اللي اتلقط فعلاً (مش رابط الصفحة) وبيعرض الاسم والجودة والحجم ═══ */
+async function vcHlsVariants(u){
+  try{
+    var r = await fetch(u, {credentials:'omit'});
+    if (!r.ok) return [];
+    var t = await r.text();
+    if (t.indexOf('#EXT-X-STREAM-INF') < 0) return [];
+    var lines = t.split(/\r?\n/), out = [];
+    for (var i=0;i<lines.length;i++){
+      var L = lines[i].trim();
+      if (L.indexOf('#EXT-X-STREAM-INF') !== 0) continue;
+      var bw = (L.match(/BANDWIDTH=(\d+)/) || [])[1];
+      var res = (L.match(/RESOLUTION=(\d+)x(\d+)/) || []);
+      var j = i+1; while (j < lines.length && (lines[j].trim() === '' || lines[j].trim()[0] === '#')) j++;
+      if (j >= lines.length) break;
+      var uri = lines[j].trim();
+      try { uri = new URL(uri, u).href; } catch(e) {}
+      out.push({url:uri, h: res[2] ? parseInt(res[2],10) : 0, bw: bw ? parseInt(bw,10) : 0});
+    }
+    out.sort(function(a,b){ return (b.h - a.h) || (b.bw - a.bw); });
+    return out;
+  }catch(e){ return []; }
+}
+async function vcHeadSize(u){
+  try{
+    var r = await fetch(u, {method:'HEAD', credentials:'omit'});
+    var n = r.headers.get('content-length');
+    return n ? parseInt(n,10) : 0;
+  }catch(e){ return 0; }
+}
+async function vdCaught(o, list, ar){
+  var uniq = [], seen = {};
+  (list||[]).forEach(function(x){ if (x && x.url && !seen[x.url]){ seen[x.url] = 1; uniq.push(x); } });
+  uniq = uniq.slice(0, 8);
+  var title = vdSafe(o.title || document.title || 'video');
+  openModal('<h3 style="margin-top:0">⬇ ' + (ar?'تحميل الفيديو':'Download video') + '</h3>'
+    + '<div style="font-size:.9rem;color:#cbd5e1;margin:.2rem 0 .7rem;text-align:center;direction:ltr">' + esc(title) + '</div>'
+    + '<div id="vcBody"><div class="msg">⏳ ' + (ar?'بجيب الجودات والأحجام…':'Reading qualities and sizes…') + '</div></div>'
+    + '<div class="g" style="margin-top:.8rem"><button data-f id="vcX">' + (ar?'إغلاق':'Close') + '</button></div>');
+  var X = document.getElementById('vcX'); if (X) X.onclick = closeModal;
+
+  var rows = [], rs = {};
+  function push(r){ if (!r.url || rs[r.url]) return; rs[r.url] = 1; rows.push(r); }
+  for (var i=0;i<uniq.length;i++){
+    var it = uniq[i], u = it.url;
+    if (/\.m3u8(\?|$)/i.test(u)){
+      var vars = await vcHlsVariants(u);
+      if (vars && vars.length){
+        vars.forEach(function(v){ push({url:v.url, h:v.h, ext:'mp4', label:(v.h ? v.h + 'p' : (ar?'جودة عالية':'High')) + (v.bw ? ' • ' + Math.round(v.bw/1000) + ' kbps' : ''), size:0}); });
+        continue;
+      }
+    }
+    var sz = await vcHeadSize(u);
+    var ext = ((u.split('?')[0].match(/\.([a-z0-9]{2,4})$/i) || [])[1] || 'mp4').toLowerCase();
+    push({url:u, h:0, ext:ext, size:sz, label:(it.fmt || ext.toUpperCase()) + (sz ? ' • ' + fmtB(sz) : '')});
+  }
+  var body = document.getElementById('vcBody'); if (!body) return;
+  if (!rows.length){ body.innerHTML = '<div class="msg warn">' + (ar?'ملقيتش ستريم فيديو في الصفحة دي — شغّل الفيلم الأول وبعدين دوس تحميل.':'No video stream found on this page — start the video, then tap download.') + '</div>'; return; }
+  body.innerHTML = '<p style="color:var(--mut);margin:.2rem 0 .5rem">' + (ar?'اختر الجودة:':'Choose quality:') + '</p>'
+    + rows.map(function(r,i){ return '<label style="display:block;margin:.35rem 0;direction:ltr;text-align:left"><input type="radio" name="vcq" value="' + i + '"' + (i===0?' checked':'') + ' style="width:auto;display:inline-block;margin-inline-end:.5rem"> ' + esc(r.label) + '</label>'; }).join('')
+    + '<div class="g" style="margin-top:.8rem"><button class="pri" data-f id="vcStart">⬇ ' + (ar?'ابدأ التحميل':'Start download') + '</button></div>';
+  var S = document.getElementById('vcStart');
+  if (S) S.onclick = function(){
+    var c = document.querySelector('input[name="vcq"]:checked');
+    var r = rows[+(c ? c.value : 0)] || rows[0];
+    var nm = title.replace(/\.[a-z0-9]{2,4}$/i, '') + (r.h ? ' [' + r.h + 'p]' : '') + '.' + (r.ext || 'mp4');
+    closeModal();
+    if (window.androidDownload && window.androidDownload(r.url, nm)){ toast(ar?'⬇ بدأ التحميل — تابعه من الإشعارات':'⬇ Download started', 3500); return; }
+    if (window.electronAPI && electronAPI.download){ electronAPI.download(r.url, nm); return; }
+    dlExternal(r.url, nm);
+  };
+}
 async function vdOpen(o){
   o = o || {}; const ar = settings.lang === 'ar';
+  /* v29.82: لو الرابط مش ملف ميديا (زي رابط موقع) → استخدم الستريم اللي اتلقط من الصفحة */
+  try{
+    var _isMediaUrl = o.url && /\.(m3u8|mpd|mp4|mkv|webm|ts|mov)(\?|$)/i.test(o.url);
+    var _caught = window.__IDM_CAUGHT || [];
+    if (!_isMediaUrl && _caught.length) return vdCaught(o, _caught, ar);
+  }catch(e){}
+  /* v29.82: على أندرويد مفيش مساعد ولا Node.js — التحميل جوه البرنامج نفسه (بيفهم m3u8) */
+  try{
+    if (window.Android && Android.downloadStream && o.url && /^https?:\/\//i.test(o.url)){
+      var _isHls = /\.m3u8(\?|$)/i.test(o.url);
+      var _fn = vdSafe(o.title || (o.url.split('/').pop() || 'video').split('?')[0]);
+      var _ext = _isHls ? 'mp4' : (((o.url.split('?')[0].match(/\.([a-z0-9]{2,4})$/i) || [])[1]) || 'mp4').toLowerCase();
+      var _name = _fn.replace(/\.[a-z0-9]{2,4}$/i, '') + '.' + _ext;
+      if (window.androidDownload(o.url, _name)){ toast(ar ? '⬇ بدأ التحميل جوه البرنامج — تابعه من الإشعارات' : '⬇ Download started', 4000); return; }
+    }
+  }catch(e){}
   try { if (!WEBARIA.helper) await WEBARIA.ping(); } catch {}
   if (!WEBARIA.helper) return vdSetup(o);
   const uv = (WEBARIA.tools && WEBARIA.tools.ytdlp) ? ('yt-dlp ' + WEBARIA.tools.ytdlp) : (ar ? 'غير مثبت' : 'missing');
@@ -8487,7 +8579,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
       msg.textContent = 'جارٍ التحقق من الإصدار…';
       try {
         const d = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.81.0-hub');
+        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.83.0-hub');
         msg.textContent = d.version && d.version !== cur
           ? '🆕 يوجد إصدار أحدث: ' + d.version + ' (الحالي: ' + cur + '). يُنصح بأخذ نسخة احتياطية والتحقق من SHA-256 قبل الاستبدال.'
           : '✅ أنت على أحدث إصدار متاح (' + cur + ').';
@@ -9477,6 +9569,14 @@ window.__nativeMode = function(on){ try{ document.body.classList.toggle('nativeM
     }catch(e){}
     return r;
   };
+})();
+</script>
+<script>
+/* v29.83: رقم النسخة باين جوه المشغّل نفسه */
+(function(){
+  var f=function(){ var e=document.getElementById('pV'); if(e) e.textContent='v'+(window.APP_VERSION||''); };
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', f); else f();
+  setInterval(f, 1500);
 })();
 </script>
 </body>
