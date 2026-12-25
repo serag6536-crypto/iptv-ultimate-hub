@@ -17,8 +17,8 @@ jobs:
         run: |
           ZIP=$(ls -1 *.zip 2>/dev/null | head -n 1)
           if [ -n "$ZIP" ]; then
-            echo "Applying $ZIP (never overwrites repository files)"
-            unzip -n "$ZIP" -d .
+            echo "Applying $ZIP (source of truth for source files)"
+            unzip -o "$ZIP" -d .
           else
             echo "no zip at repository root - building from repository files"
           fi
