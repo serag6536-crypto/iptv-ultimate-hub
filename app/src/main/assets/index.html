@@ -258,7 +258,7 @@ body.hubWatching #hubBWrap::after{right:0}
   // AES-GCM (WebCrypto), non-extractable key kept in IndexedDB, in-memory decrypted cache.
   // The page boot waits for window.__privReady. Old XOR data migrates automatically.
   // If WebCrypto/IndexedDB is unavailable (insecure context), the old XOR behaviour is kept as a fallback.
-  window.APP_VERSION='29.76.0-hub';
+  window.APP_VERSION='29.81.0-hub';
 /* تحميل أندرويد: downloadStream بيفهم HLS وبيبعث UA/Referer — وبيرجع للقديم لو مش موجود */
 window.androidDownload = function(url, name){
   try{
@@ -373,7 +373,7 @@ window.androidDownload = function(url, name){
   <button type="button" class="ultHideMin" id="ultUpdBtn" title="التحديثات والخلفية">🔄 التحديثات</button>
   <button type="button" id="ultMinBtn" title="طي/توسيع الشريط">▾</button>
 <script>
-/* v29.76.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
+/* v29.81.0 — قياس ارتفاع الشريط السفلي فعليًا وتخزينه في --ultBarH
    عشان .sc ياخد padding-bottom مضبوط ومفيش محتوى يتغطى تحته على أى شاشة */
 (function(){
   function syncBarH(){
@@ -889,13 +889,13 @@ function showHome(){
   const ti = (k, i, a) => `<div class="tile" data-f tabindex="0" data-k="${k}">${ic(i)}<span>${T(a || k)}</span></div>`;
   $('#tiles').innerHTML =
       ti('iptv', 'tv', 'IPTV')
-    + ti('hub', 'grid')
-    + ti('multi', 'grid')
-    + ti('srv', 'server')
-    + ti('dl', 'download')
-    + ti('fav', 'star')
-    + ti('hist', 'history')
-    + ti('set', 'gear');
+    + ti('hub', 'grid', 'مواقع ترفيهية ومنصات')
+    + ti('multi', 'grid', 'شاشتين')
+    + ti('srv', 'server', 'السيرفرات')
+    + ti('dl', 'download', 'التحميلات')
+    + ti('fav', 'star', 'المفضلة')
+    + ti('hist', 'history', 'آخر ما شاهدته')
+    + ti('set', 'gear', 'الإعدادات');
   $$('#tiles .tile').forEach(t => t.classList.add('big'));
   ST.sc = 'home';
   show('home', client ? client.p.name : 'Free IPTV');
@@ -908,7 +908,10 @@ function showIptvFolder(){
       ti('live',   'tv',   'البث المباشر')
     + ti('movies', 'film', 'الأفلام')
     + ti('series', 'film', 'المسلسلات')
-    + ti('kids',   'kids', 'كرتون / أطفال');
+    + ti('kids',   'kids', 'كرتون / أطفال')
+    + ti('fav',    'star', 'المفضلة')
+    + ti('dl',     'download', 'التحميلات')
+    + ti('srvlogin', 'server', client ? 'السيرفر / تغيير الدخول' : 'تسجيل الدخول / السيرفرات');
   $$('#tiles .tile').forEach(t => t.classList.add('big'));
   ST.sc = 'home';
   show('home', 'IPTV');
@@ -917,10 +920,12 @@ function showIptvFolder(){
 $('#tiles').onclick = e => {
   const t = e.target.closest('[data-k]'); if (!t) return; const k = t.dataset.k;
   if (k === 'iptv'){ push(); return showIptvFolder(); }
+  if (k === 'srvlogin'){ push(); return showServers(); }
   push();
+  if (k === 'live' || k === 'movies' || k === 'series' || k === 'kids'){ if (!client){ toast('سجّل الدخول على سيرفر الأول من فولدر IPTV'); return; } }
   if (k === 'live') startList('live'); else if (k === 'movies') startList('movie'); else if (k === 'series') startList('series'); else if (k === 'kids') startList('kids');
   else if (k === 'hub'){ hubRoot(); }
-  else if (k === 'yt'){ const b = document.getElementById('socFolderBtn'); if (b) b.click(); else toast('فيديو وسوشيال مش متاح'); }
+  else if (k === 'yt'){ if (typeof window.openSocialFolder === 'function') window.openSocialFolder(); else { const b = document.getElementById('socFolderBtn'); if (b) b.click(); else toast('فيديو وسوشيال مش متاح'); } }
   else if (k === 'plat'){ if (typeof window.__openPlatforms === 'function') window.__openPlatforms(); else { hubRoot(); } }
   else if (k === 'fav') showFav(); else if (k === 'hist') showHist(); else if (k === 'multi') openMulti(); else if (k === 'dl') showDl(); else if (k === 'srv') showServers(); else showSettings();
 };
@@ -4625,7 +4630,7 @@ applyLang(); applyPic();
   try { if (settings.aria2Rpc && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) WEBARIA.ping(); } catch {}
   try { warnContentOrigin(location.protocol); } catch {}
   let l = null, p = null; try { l = LS.get('iptv_last', null); p = l && profiles().find(x => pk(x) === l.k); } catch {}
-  showServers();
+  showHome();
   if (settings.autoLast && p) { setTimeout(() => { connect(p).catch(() => {}); }, 250); }
 })();
 
@@ -8482,7 +8487,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
       msg.textContent = 'جارٍ التحقق من الإصدار…';
       try {
         const d = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.76.0-hub');
+        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.81.0-hub');
         msg.textContent = d.version && d.version !== cur
           ? '🆕 يوجد إصدار أحدث: ' + d.version + ' (الحالي: ' + cur + '). يُنصح بأخذ نسخة احتياطية والتحقق من SHA-256 قبل الاستبدال.'
           : '✅ أنت على أحدث إصدار متاح (' + cur + ').';
