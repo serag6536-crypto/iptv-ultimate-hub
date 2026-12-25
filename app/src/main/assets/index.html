@@ -75,7 +75,7 @@ label{display:block;color:var(--mut);margin:.8rem 0 .3rem;font-size:.9rem}
 #ptop{top:0;background:linear-gradient(#000d,transparent);display:flex;gap:.8rem;align-items:center}
 #pbot{bottom:0;background:linear-gradient(transparent,#000e);padding-bottom:calc(.8rem + env(safe-area-inset-bottom))}
 #ptop .tt{flex:1;min-width:0}#ptop b{display:block;font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ptop small{color:#cfd6e4;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc2{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem}.pc2 button{background:#ffffff18;color:#fff;border-radius:40px;padding:.55rem .8rem;display:flex;align-items:center;gap:.3rem}
+.pc2{display:flex;flex-wrap:wrap;justify-content:center;gap:.28rem;padding:.15rem 0;max-height:32vh;overflow-y:auto}.pc2 button{background:#ffffff18;color:#fff;border-radius:40px;padding:.34rem .5rem;display:flex;align-items:center;gap:.22rem;flex:0 0 auto;font-size:.74rem;white-space:nowrap}.pc2 button svg{width:19px;height:19px}body.playing #ultQuickBar{display:none!important}
 #seek{display:flex;align-items:center;gap:.7rem;margin-bottom:.4rem;font-size:.85rem}#seek input{padding:0;border:0;background:none;accent-color:var(--acc)}
 .hc #ptop,.hc #pbot{opacity:0;pointer-events:none}.hc{cursor:none}
 #qp{position:absolute;top:0;bottom:0;right:0;width:min(26rem,85vw);background:#000e;padding:.8rem;overflow:auto;direction:rtl;z-index:5}
@@ -219,7 +219,7 @@ body.hubWatching #hubBWrap::after{right:0}
   // AES-GCM (WebCrypto), non-extractable key kept in IndexedDB, in-memory decrypted cache.
   // The page boot waits for window.__privReady. Old XOR data migrates automatically.
   // If WebCrypto/IndexedDB is unavailable (insecure context), the old XOR behaviour is kept as a fallback.
-  window.APP_VERSION='29.24.0-hub';
+  window.APP_VERSION='29.49.0-hub';
   // ===== V29.9: nothing opens outside the app — window.open is routed into the in-app Hub browser =====
   var _nativeOpen = window.open ? window.open.bind(window) : null;
   window.__openStore = function(u){ return _nativeOpen ? _nativeOpen(u, '_blank', 'noopener') : null; };   // ONLY for Play Store / Microsoft Store / app-install intents
@@ -1187,7 +1187,7 @@ async function playItem(item, ctx){
   try { if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title:item.name || '', artist:item.group || 'IPTV', artwork:(typeof thumbOk === 'function' && thumbOk(item.logo)) ? [{src:item.logo}] : []}); } catch {}
   const tok = ++PL.tok; PL.item = item; PL.live = item.kind === 'live'; PL.dl = 0;
   ZAP = ctx && ctx.list ? {list:ctx.list, idx:ctx.idx} : null;
-  $('#player').classList.remove('hide'); $('#perr').classList.add('hide'); $('#qp').classList.add('hide'); closePop();
+  $('#player').classList.remove('hide'); document.body.classList.add('playing'); $('#perr').classList.add('hide'); $('#qp').classList.add('hide'); closePop();
   $('#pT').textContent = item.name; SESS.end(); $('#pI').textContent = ''; PL.bytes = 0; PL.vb = 0; PL.sec = 0; PL.estB = 0; PL.nEst = 0; PL.exN = false; PL.tb = -1; PL._pa = 0; PL.url = ''; PL.manual = null; PL.qInfo = ''; STAB.reset(); PL.hidCap = false; PL.hidAt = 0; PL.cpuCap = null; PL.audManual = false; PL.manUsed = false; PL.modeChg = false; PL.netChg = false; PL.hidUsed = false; PL.t0 = Date.now(); SESS.begin(); buildControls(); showCtl(); setSt(T('loading')); banner(item, ZAP ? ZAP.idx + 1 : '');
   autoWake(true);
   const _off = await offLookup(item);
@@ -1489,14 +1489,39 @@ function showQ(){
 /* ─── أزرار التحكم ─── */
 function btn(id, icon, label, fn){ return `<button data-f id="pb_${id}" title="${label}">${picon(icon)}${label.length < 5 ? `<span>${label}</span>` : ''}</button>`; }
 let ACT = {};
+const BTN_AR = {pp:'تشغيل / إيقاف', pv:'السابق', nx:'التالي', b10:'رجوع ١٠ث', f10:'تقدّم ١٠ث', mu:'الصوت', au:'مسار الصوت', cc:'الترجمة', hd:'الجودة', as:'الأبعاد', en:'المحرّك (native / web)', vlc:'المشغّل الخارجي VLC', pip:'صورة داخل صورة', cast:'Cast', ls:'قائمة التشغيل', fs:'ملء الشاشة', sp:'السرعة', vd:'تحميل'};
+const BTN_ALL = ['pp','pv','nx','b10','f10','mu','au','cc','hd','as','en','vlc','pip','cast','ls','fs','sp','vd'];
+function openBtnCustomizer(){
+  const hid = Array.isArray(settings.hiddenBtns) ? settings.hiddenBtns : [];
+  const ar = settings.lang === 'ar';
+  const rows = BTN_ALL.map(id => '<label style="display:flex;align-items:center;gap:.6rem;padding:.5rem .2rem;border-bottom:1px solid #ffffff14;cursor:pointer">'
+    + '<input type="checkbox" data-bbtn="' + id + '"' + (hid.indexOf(id) < 0 ? ' checked' : '') + ' style="width:1.15rem;height:1.15rem">'
+    + '<span>' + (BTN_AR[id] || id) + '</span></label>').join('');
+  openModal('<h3 style="margin-top:0">' + (ar ? 'تخصيص أزرار المشغّل' : 'Player buttons') + '</h3>'
+    + '<div style="max-height:52vh;overflow:auto;margin:.4rem 0">' + rows + '</div>'
+    + '<div class="g"><button data-f id="bcAll">' + (ar ? 'إظهار الكل' : 'Show all') + '</button>'
+    + '<button data-f id="bcSave">' + (ar ? 'حفظ' : 'Save') + '</button></div>');
+  const m = $('#mbox');
+  const all = m.querySelector('#bcAll'), sav = m.querySelector('#bcSave');
+  if (all) all.onclick = () => m.querySelectorAll('[data-bbtn]').forEach(c => c.checked = true);
+  if (sav) sav.onclick = () => {
+    const out = [];
+    m.querySelectorAll('[data-bbtn]').forEach(c => { if (!c.checked) out.push(c.getAttribute('data-bbtn')); });
+    settings.hiddenBtns = out; saveSettings(); closeModal(); buildControls();
+    toast(ar ? 'تم الحفظ' : 'Saved');
+  };
+}
 function buildControls(){
   const L = PL.live; $('#seek').classList.toggle('hide', L);
   const items = [['pp', 'play', '', togglePlay], L ? ['pv', 'prev', '', () => zap(-1)] : ['b10', 'prev', '-10', () => seekBy(-10)], L ? ['nx', 'next', '', () => zap(1)] : ['f10', 'next', '+10', () => seekBy(10)],
-   ['mu', 'vol', '', toggleMute], ['au', 'audio', '', audioMenu], ['cc', 'cc', '', subMenu], ['hd', 'hd', '', qualMenu], ['as', 'aspect', '', picMenu], ['en', 'engine', '', engMenu], ['pip', 'pip', '', pip], ['cast', 'cast', '', cast], ['ls', 'list', '', showQ], ['fs', 'expand', '', toggleFS]];
+   ['mu', 'vol', '', toggleMute], ['au', 'audio', '', audioMenu], ['cc', 'cc', '', subMenu], ['hd', 'hd', '', qualMenu], ['as', 'aspect', '', picMenu], ['en', 'engine', '', engMenu], ['vlc', 'tv', 'VLC', () => extPlay()], ['pip', 'pip', '', pip], ['cast', 'cast', '', cast], ['ls', 'list', '', showQ], ['fs', 'expand', '', toggleFS]];
   if (!L) items.splice(3, 0, ['sp', 'speed', '', speedMenu]);
   if (/^https?:\/\//i.test(PL.url || '')) items.splice(items.length - 1, 0, ['vd', 'download', settings.lang === 'ar' ? 'تحميل' : 'Download', () => { const _it = PL.item ? {...PL.item, url: PL.url} : {name:'video', url:PL.url}; vdOpen({url:PL.url, title:(PL.item && PL.item.name) || '', legacy:() => dlChoose(_it, true)}); }]);
-  ACT = {}; items.forEach(i => ACT[i[0]] = i[3]);
-  $('#pc2').innerHTML = items.map(i => btn(i[0], i[1], i[2] || '', i[3])).join('');
+  const _hid = Array.isArray(settings.hiddenBtns) ? settings.hiddenBtns : [];
+  const vis = items.filter(i => _hid.indexOf(i[0]) < 0);
+  vis.push(['cust', 'gear', (settings.lang === 'ar' ? 'تخصيص' : 'Buttons'), openBtnCustomizer]);
+  ACT = {}; vis.forEach(i => ACT[i[0]] = i[3]);
+  $('#pc2').innerHTML = vis.map(i => btn(i[0], i[1], i[2] || '', i[3])).join('');
   syncPP();
 }
 $('#pc2').onclick = e => { const b = e.target.closest('button'); if (b){ const f = ACT[b.id.slice(3)]; f && f(); showCtl(); } };
@@ -2702,7 +2727,7 @@ function epgStop(){
 }
 
 /* ─── غلق/رجوع المشغّل ─── */
-function closePlayer(){ try { if (PL.item && !PL.live && v.duration && isFinite(v.duration)) histPos(PL.item, v.currentTime); } catch {} SESS.end(); PL.tok++; clearTimeout(zapT); aiStop(); clearSubTrack(); epgStop(); teardown(); ++subTok; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#player').classList.add('hide'); autoWake(false); ZAP && ST.sc === 'list' && null; setTimeout(() => { const f = $(`#sc-${ST.sc} [data-f]`); f && f.focus(); }, 80); }
+function closePlayer(){ document.body.classList.remove('playing'); try { if (PL.item && !PL.live && v.duration && isFinite(v.duration)) histPos(PL.item, v.currentTime); } catch {} SESS.end(); PL.tok++; clearTimeout(zapT); aiStop(); clearSubTrack(); epgStop(); teardown(); ++subTok; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#player').classList.add('hide'); autoWake(false); ZAP && ST.sc === 'list' && null; setTimeout(() => { const f = $(`#sc-${ST.sc} [data-f]`); f && f.focus(); }, 80); }
 function playerBack(){ if (!$('#pop').classList.contains('hide')) return closePop(); if (!$('#qp').classList.contains('hide')) return $('#qp').classList.add('hide'); if (document.fullscreenElement) return document.exitFullscreen(); closePlayer(); }
 $('#pBack').onclick = playerBack; $('#pX').onclick = closePlayer;
 let wake = null; function autoWake(on){ try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(w => wake = w).catch(() => {}); else if (wake){ wake.release(); wake = null; } } catch {} }
@@ -6368,8 +6393,8 @@ applyLang(); applyPic();
 
   function openExternalOrFrame(url, title){
     try {
-      if (window.Android && typeof window.Android.openExternal === 'function') {
-        window.Android.openExternal(url);
+      if (window.Android && typeof window.Android.openInside === 'function') {
+        window.Android.openInside(url);
         return;
       }
       if (window.electronAPI && typeof window.electronAPI.openExternal === 'function') {
@@ -6625,8 +6650,8 @@ applyLang(); applyPic();
 
   function openExt(url){
     try {
-      if (window.Android && typeof window.Android.openExternal === 'function') {
-        window.Android.openExternal(url);
+      if (window.Android && typeof window.Android.openInside === 'function') {
+        window.Android.openInside(url);
         return;
       }
       if (window.electronAPI && typeof window.electronAPI.openExternal === 'function') {
@@ -6954,7 +6979,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
   }
   function openExt(url){
     try {
-      if (window.Android && typeof window.Android.openExternal === 'function') return window.Android.openExternal(url);
+      if (window.Android && typeof window.Android.openInside === 'function') return window.Android.openInside(url);
       if (window.electronAPI && typeof window.electronAPI.openExternal === 'function') return window.electronAPI.openExternal(url);
     } catch {}
     if (typeof window.__openStore === 'function') window.__openStore(url);
@@ -7261,7 +7286,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
       <button type="button" id="updCloseBtn">إغلاق ✕</button>
     </div>
     <div class="ultBox">
-      <div style="font-size:13px;margin-bottom:6px"><b>الإصدار الحالي:</b> <span class="ltr" id="updCurVer">29.24.0-hub</span></div>
+      <div style="font-size:13px;margin-bottom:6px"><b>الإصدار الحالي:</b> <span class="ltr" id="updCurVer">29.49.0-hub</span></div>
       <div class="ultRow">
         <label style="font-size:12px">فترة التحقق التلقائي:</label>
         <select id="updFreqSel">
@@ -7975,7 +8000,7 @@ body[data-layout="hot"] button:focus-visible{outline:3px solid #ffd166!important
       msg.textContent = 'جارٍ التحقق من الإصدار…';
       try {
         const d = await fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.22.0-hub');
+        const cur = (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '29.49.0-hub');
         msg.textContent = d.version && d.version !== cur
           ? '🆕 يوجد إصدار أحدث: ' + d.version + ' (الحالي: ' + cur + '). يُنصح بأخذ نسخة احتياطية والتحقق من SHA-256 قبل الاستبدال.'
           : '✅ أنت على أحدث إصدار متاح (' + cur + ').';
@@ -8147,7 +8172,7 @@ body[data-theme=nordic] #egClock{background:rgba(46,52,64,.78)}
   }
 
   function openExternal(url){
-    try { if (window.Android && typeof window.Android.openExternal === 'function') { window.Android.openExternal(url); return; } } catch(e){}
+    try { if (window.Android && typeof window.Android.openInside === 'function') { window.Android.openInside(url); return; } } catch(e){}
     try { if (typeof window.__openStore === 'function') { window.__openStore(url); return; } } catch(e){}
     window.open(url, '_blank', 'noopener,noreferrer');
   }
@@ -8655,7 +8680,7 @@ body[data-theme=nordic] #egClock{background:rgba(46,52,64,.78)}
         open.onclick = function(ev){
           if (ev) { ev.preventDefault(); ev.stopPropagation(); }
           try {
-            if (window.Android && typeof window.Android.openExternal === 'function') { window.Android.openExternal(url); return; }
+            if (window.Android && typeof window.Android.openInside === 'function') { window.Android.openInside(url); return; }
           } catch(e){}
           window.open(url, '_blank', 'noopener');
         };
@@ -8706,7 +8731,7 @@ body[data-theme=nordic] #egClock{background:rgba(46,52,64,.78)}
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
   function openUrl(u){
     if (!u) return;
-    try { if (window.Android && typeof window.Android.openExternal === 'function') { window.Android.openExternal(u); return; } } catch(e){}
+    try { if (window.Android && typeof window.Android.openInside === 'function') { window.Android.openInside(u); return; } } catch(e){}
     window.open(u, '_blank', 'noopener,noreferrer');
   }
 
@@ -8849,6 +8874,39 @@ body[data-theme=nordic] #egClock{background:rgba(46,52,64,.78)}
   function boot(){ style(); build(); setInterval(build, 3000); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else setTimeout(boot, 0);
+})();
+</script>
+<script>
+/* D-pad / remote navigation for the player (Android TV, smart TV, TV boxes). */
+(function(){
+  'use strict';
+  function list(){
+    var p = document.getElementById('player');
+    if (!p || p.classList.contains('hide')) return [];
+    var nodes = p.querySelectorAll('#pc2 button, #ptop button, #pbot button, #pbot input, #perr button');
+    var out = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el && el.offsetParent !== null && !el.disabled) out.push(el);
+    }
+    return out;
+  }
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'Enter' && k !== ' ') return;
+    var items = list();
+    if (!items.length) return;
+    var idx = items.indexOf(document.activeElement);
+    if (k === 'Enter' || k === ' ') {
+      if (idx >= 0) { e.preventDefault(); items[idx].click(); }
+      return;
+    }
+    e.preventDefault();
+    var next;
+    if (k === 'ArrowRight' || k === 'ArrowDown') next = (idx < 0) ? 0 : (idx + 1) % items.length;
+    else next = (idx < 0) ? items.length - 1 : (idx - 1 + items.length) % items.length;
+    try { items[next].focus(); } catch (err) {}
+  }, true);
 })();
 </script>
 </body>
